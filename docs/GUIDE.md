@@ -86,6 +86,8 @@ git commit -m "add category page"
 git push -u origin 224169D-m1-category
 ```
 
+Jenkins runs on one laptop and tests every pushed branch while it is on. You do not need Jenkins on your own computer.
+
 ## 6. Before the pull request
 
 1. `git pull origin main`
