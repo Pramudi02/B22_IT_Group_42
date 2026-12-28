@@ -62,9 +62,11 @@ Given these plants exist:
   | m1 Fern | 5.00  | 10    |
 ```
 
-The real name gets an id, for example `m1a1b2c Fern`, so tests do not clash. In your steps use `data.plantName("m1 Fern")` for that name and `data.plantId("m1 Fern")` for its id. The data is deleted after the scenario.
+The real name gets an id, for example `m1a1b2c Fern`, so tests do not clash. In your steps use `data.plantName("m1 Fern")` for that name and `data.plantId("m1 Fern")` for its id. For categories use `data.categoryName(...)`. Use these names also for what the test itself creates, then everything is deleted after the scenario.
 
-Plant names can have up to 20 characters. Category names are cut to their first 5 characters plus the id, so in one scenario those 5 must differ.
+Write plant names with up to 15 characters, because the id adds 5. Category names are cut to their first 5 characters plus the id, so in one scenario those 5 must differ.
+
+Users cannot be deleted, so a test that registers a new user needs a new username in every run.
 
 ### Rules
 
