@@ -22,8 +22,8 @@ Feature: Buy Plant page
 
   Scenario Outline: Buying <quantity> with stock <stock> shows an error
     Given these plants exist:
-      | name    | price | stock   |
-      | <plant> | 5.50  | <stock> |
+      | name    | price   | stock   |
+      | <plant> | <price> | <stock> |
     And the client is logged in to the Client App
     And the Buy Plant page of "<plant>" is open
     When the buy quantity is changed to "<quantity>"
@@ -32,13 +32,13 @@ Feature: Buy Plant page
 
     @G42-M6-UI-11
     Examples: Below the lowest quantity
-      | plant          | stock | quantity | message                         |
-      | m6 Snake Plant | 12    | 0        | Quantity must be greater than 0 |
+      | plant          | price | stock | quantity | message                         |
+      | m6 Snake Plant | 9.00  | 12    | 0        | Quantity must be greater than 0 |
 
     @G42-M6-UI-12
     Examples: One more than the stock
-      | plant       | stock | quantity | message                         |
-      | m6 Six Fern | 6     | 7        | Only 6 items available in stock |
+      | plant       | price | stock | quantity | message                         |
+      | m6 Six Fern | 5.50  | 6     | 7        | Only 6 items available in stock |
 
   @G42-M6-UI-13
   Scenario: The page of a sold out plant says so
@@ -65,10 +65,10 @@ Feature: Buy Plant page
     Given these plants exist:
       | name         | price | stock |
       | m6 Sale Fern | 11.00 | 10    |
-    And the client is logged in to the Client App
+    And the client "m6_sales01" is logged in to the Client App
     And the Buy Plant page of "m6 Sale Fern" is open
     When the purchase is confirmed
     Then My Purchases opens with the message "Purchase completed successfully."
     When the admin is logged in to the Admin App
     And "m6 Sale Fern" is searched in the Admin Sales list
-    Then the Admin Sales list shows "m6 Sale Fern" with the customer "user"
+    Then the Admin Sales list shows "m6 Sale Fern" with the customer "m6_sales01"

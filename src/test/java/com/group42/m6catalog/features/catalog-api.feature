@@ -55,19 +55,19 @@ Feature: Plant Catalog API
     Given these plants exist:
       | name    | price | stock   |
       | <plant> | 5.00  | <stock> |
-    When the catalog API is searched for "<plant>"
+    When the catalog API is searched for "<search>"
     Then the status code is 200
     And the catalog API returns the available quantity <quantity>
 
     @G42-M6-API-05
     Examples: Hidden when the stock is 5 or more
-      | plant         | stock | quantity |
-      | m6 Seven Fern | 7     | null     |
+      | plant         | stock | search   | quantity |
+      | m6 Seven Fern | 7     | m6 Seven | null     |
 
     @G42-M6-API-06
     Examples: Exact when the stock is 1 to 4
-      | plant       | stock | quantity |
-      | m6 Two Fern | 2     | 2        |
+      | plant       | stock | search | quantity |
+      | m6 Two Fern | 2     | m6 Two | 2        |
 
   @G42-M6-API-07
   Scenario: The category list includes sub-categories
