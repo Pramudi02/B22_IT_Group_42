@@ -21,7 +21,7 @@ Each member folder has the same layers:
 
 ## Setup
 
-Needs Java 21 or newer, Maven, MySQL 8 and Google Chrome.
+Needs Java 21 or newer, MySQL 8 and Google Chrome. Without Maven installed, use `./mvnw` (Windows: `.\mvnw`) instead of `mvn`.
 
 1. Copy `qa-training-app.jar` and `application.yml` into `app/`.
 2. Copy `config.local.example.properties` to `config.local.properties` and fill in the passwords.
