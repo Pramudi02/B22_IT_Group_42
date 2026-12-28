@@ -39,7 +39,8 @@ public class ApiResponse {
     public List<String> texts(String listPath, String field) {
         List<String> values = new ArrayList<>();
         for (JsonElement item : find(listPath).getAsJsonArray()) {
-            values.add(item.getAsJsonObject().get(field).getAsString());
+            JsonElement value = item.getAsJsonObject().get(field);
+            values.add(value == null || value.isJsonNull() ? "null" : value.getAsString());
         }
         return values;
     }
