@@ -1,0 +1,23 @@
+# build output
+target/
+allure-results/
+allure-report/
+.allure/
+logs/
+
+# app jar (copy it to app/ yourself)
+*.jar
+
+# local settings
+.env
+config.local.properties
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
