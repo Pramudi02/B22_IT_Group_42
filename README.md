@@ -79,17 +79,25 @@ This opens the Allure report in the browser. Press Ctrl+C to stop it. There is a
 
 ## Jenkins
 
-When someone pushes to GitHub, Jenkins runs the tests of that branch by itself. It runs on one laptop, next to the app. The steps are in the [Jenkinsfile](Jenkinsfile).
+The [Jenkinsfile](Jenkinsfile) runs the tests and publishes the Allure report. New commits on GitHub are built automatically.
+
+**1. Start the app**, then start Jenkins in a second terminal, in the project folder:
+
+```
+./jenkins/start-jenkins.cmd
+```
+
+The first start downloads Jenkins and can take 10 to 20 minutes. Press Ctrl+C to stop it.
+
+**2. Open** http://localhost:9090 and log in as `admin` with the admin password from `config.local.properties`.
+
+Jenkins shows the current branch and `main`. To run only some tests, open a branch, click **Build with Parameters** and enter a tag such as `@m6`.
 
 | Build | Meaning |
 |---|---|
 | Green | All tests passed |
 | Yellow | The tests ran and some failed. Open **Allure Report** in the build |
 | Red | The tests could not run, for example because the app is not running |
-
-To run only some tests, open a branch, click **Build with Parameters** and enter a tag such as `@m6`.
-
-Only the laptop that runs Jenkins needs this setup: Java 21 or 25, the Pipeline, Git, JUnit and Allure plugins, an Allure tool named `allure`, and the app passwords as secret text credentials `qa-admin-password` and `qa-client-password`.
 
 ## If something goes wrong
 
@@ -105,6 +113,7 @@ Only the laptop that runs Jenkins needs this setup: Java 21 or 25, the Pipeline,
 ```
 app/                      the app under test (not in Git)
 docs/                     guide for members, architecture diagram
+jenkins/                  Jenkins settings and start script
 src/test/resources/       settings
 src/test/java/com/group42/
   common/                 shared code
