@@ -14,9 +14,9 @@ Cucumber + Playwright (Java, Maven)
 
 | Member | Index | Area | Folder |
 |---|---|---|---|
-| M1 | | Category Management | `m1category` |
-| M2 | | Plant Management | `m2plant` |
-| M3 | | Sales Management | `m3sales` |
+| M1 | 224169D | Category Management | `m1category` |
+| M2 | 224073D | Plant Management | `m2plant` |
+| M3 | 225090J | Sales Management | `m3sales` |
 | M4 | 224187F | Registration, Plant Details, My Purchases | `m4client` |
 | M5 | 224176V | User Management, Dashboard | `m5users` |
 | M6 | 224220D | Plant Catalog, Buy Plant | `m6catalog` |
