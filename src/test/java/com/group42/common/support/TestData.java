@@ -77,7 +77,10 @@ public class TestData {
         return admin().get(PLANTS + "/" + plantId(plantName)).number("data.quantity");
     }
 
-    /** Registers a Client the first time it is used. Users cannot be deleted, so it is then reused. */
+    /**
+     * Registers a Client the first time it is used. Users cannot be deleted, so it is then reused.
+     * It is registered like on the Register page, because a plain API client cannot log in (G42-M4-BUG-02).
+     */
     public void registerClient(String username) {
         Map<String, Object> client = new HashMap<>();
         client.put("fullName", "Test Client");
@@ -85,7 +88,7 @@ public class TestData {
         client.put("username", username);
         client.put("password", Config.get("client.password"));
         client.put("confirmPassword", Config.get("client.password"));
-        ApiResponse response = admin().post("/api/client/public/auth/register", client);
+        ApiResponse response = admin().postLikePage("/api/client/public/auth/register", client);
         boolean alreadyThere = response.text("errors.username").contains("already");
         if (response.status() != 201 && !alreadyThere) {
             throw new IllegalStateException("Could not register " + username + ": " + response.body());

@@ -39,6 +39,12 @@ public class ApiClient {
         return send("POST", path, RequestOptions.create().setData(body));
     }
 
+    /** Sends the request like the web pages do. They add this header, a plain API call does not. */
+    public ApiResponse postLikePage(String path, Object body) {
+        return send("POST", path, RequestOptions.create().setData(body)
+                .setHeader("X-Requested-With", "XMLHttpRequest"));
+    }
+
     public ApiResponse put(String path, Object body) {
         return send("PUT", path, RequestOptions.create().setData(body));
     }
