@@ -5,8 +5,9 @@ allure-report/
 .allure/
 logs/
 
-# app jar (copy it to app/ yourself)
+# application under test (copy both files to app/ yourself)
 *.jar
+app/application.yml
 
 # local settings
 .env
