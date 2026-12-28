@@ -2,13 +2,7 @@
 
 ## 1. Start
 
-Do the setup in the [README](../README.md), then check it:
-
-```
-mvn test "-Dcucumber.filter.tags=@smoke"
-```
-
-All smoke checks should pass before you write anything.
+Do the setup in the [README](../README.md) and run the smoke checks. All 4 should pass before you write anything.
 
 ## 2. Your branch
 
