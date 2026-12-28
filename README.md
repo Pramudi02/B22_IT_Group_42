@@ -1,57 +1,107 @@
 # B22_IT_Group_42
 
-IS4600 IT Quality Assurance - test automation for the QA Training App.
+IS4600 IT Quality Assurance - automated API and UI tests for the QA Training App.
 
-Cucumber + Playwright (Java, Maven)
+Built with Cucumber, Playwright, Java and Maven.
 
-## Structure
+## Architecture
 
-- `app/` - the application under test
-- `src/test/java/com/group42/common` - shared code
-- `src/test/java/com/group42/m1category` ... `m6catalog` - one folder per member
-
-Each member folder has the same layers:
-
-| Folder | Holds |
-|---|---|
-| `features` | scenarios in Gherkin |
-| `steps` | step definitions and assertions |
-| `pages` | page objects (UI) |
-| `api` | API classes |
+![Test automation architecture](docs/architecture.png)
 
 ## Setup
 
-Needs Java 21 or newer, MySQL 8 and Google Chrome. Without Maven installed, use `./mvnw` (Windows: `.\mvnw`) instead of `mvn`.
+Do this once. Use PowerShell or Git Bash.
 
-1. Copy `qa-training-app.jar` and `application.yml` into `app/`.
-2. Copy `config.local.example.properties` to `config.local.properties` and fill in the passwords.
-3. Start the app and keep it running:
+**1. Install** Java 21 or newer, MySQL 8 or newer, and Google Chrome. Maven is not needed, the project brings its own (`mvnw`).
 
-   ```
-   cd app
-   java -jar qa-training-app.jar
-   ```
+**2. Get the project**
 
-## Run
+```
+git clone https://github.com/Pramudi02/B22_IT_Group_42.git
+cd B22_IT_Group_42
+```
 
-In PowerShell keep the quotes around the `-D` options.
+**3. Add the app.** Copy `qa-training-app.jar` and `application.yml` from the Task 3 zip into the `app` folder.
 
-| Command | Runs |
+**4. Create the database.** Run this in MySQL. Use the password under `datasource` in `app/application.yml`.
+
+```sql
+CREATE DATABASE qa_training_app;
+CREATE USER 'qa_user'@'%' IDENTIFIED BY '<password>';
+GRANT ALL PRIVILEGES ON qa_training_app.* TO 'qa_user'@'%';
+```
+
+Skip this step if you have already run the app on your computer.
+
+**5. Add the passwords.** Copy `config.local.example.properties`, name the copy `config.local.properties` and fill in the admin and client passwords. They are under `seed` in `app/application.yml`.
+
+## Run the tests
+
+**1. Start the app** in one terminal and leave it open:
+
+```
+cd app
+java -jar qa-training-app.jar
+```
+
+It is ready when http://localhost:8080/api/health shows `"status":"UP"`.
+
+**2. Check the setup** in a second terminal, in the project folder:
+
+```
+./mvnw clean test "-Dcucumber.filter.tags=@smoke"
+```
+
+It should end with `4 scenarios (4 passed)`.
+
+**3. Run the tests**
+
+| To run | Command |
 |---|---|
-| `mvn test` | everything |
-| `mvn test "-Dcucumber.filter.tags=@smoke"` | setup check |
-| `mvn test "-Dcucumber.filter.tags=@m6 and @api"` | one member's API tests |
-| `mvn test "-Dcucumber.filter.tags=@G42-M6-UI-01"` | one test case |
-| `mvn test "-Dheadless=false" "-Dslow.motion.ms=500"` | with the browser visible |
+| All tests of all members | `./mvnw clean test` |
+| One member | `./mvnw clean test "-Dcucumber.filter.tags=@m6"` |
+| One member, API only (or `@ui`) | `./mvnw clean test "-Dcucumber.filter.tags=@m6 and @api"` |
+| One test case | `./mvnw clean test "-Dcucumber.filter.tags=@G42-M6-UI-01"` |
 
-## Reports
+To watch the browser, add `"-Dheadless=false" "-Dslow.motion.ms=500"`.
 
-- `target/cucumber-report.html` after every run
-- `mvn allure:serve` opens the Allure report
+Scenarios tagged `@bug` check the defects in our bug report. They fail until the app is fixed, so a full run ends with `BUILD FAILURE`. To leave them out, use `"-Dcucumber.filter.tags=not @bug"`.
 
-A scenario tagged `@bug` covers a defect from our bug report. It fails until the app is fixed.
+## See the report
 
-Working on your part: see [docs/GUIDE.md](docs/GUIDE.md).
+After a run:
+
+```
+./mvnw allure:serve
+```
+
+This opens the Allure report in the browser. Press Ctrl+C to stop it. There is also a simple report in `target/cucumber-report.html`.
+
+## If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| `Missing setting: admin.password` | Setup step 5 is not done |
+| `ECONNREFUSED` | The app is not running |
+| `Admin login failed` | The password in `config.local.properties` is wrong |
+| Port 8080 is in use | Change `port` in `app/application.yml` and add `"-Dbase.url=http://localhost:<port>"` to the test command |
+
+## Project structure
+
+```
+app/                      the app under test (not in Git)
+docs/                     guide for members, architecture diagram
+src/test/resources/       settings
+src/test/java/com/group42/
+  common/                 shared code
+  m1category/ ... m6catalog/   one folder per member
+    features/             scenarios
+    steps/                step definitions and assertions
+    pages/                page objects
+    api/                  API classes
+```
+
+Adding tests: see [docs/GUIDE.md](docs/GUIDE.md).
 
 ## Members
 
