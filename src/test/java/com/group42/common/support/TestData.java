@@ -25,6 +25,7 @@ public class TestData {
     private final Map<String, Integer> categoryIds = new LinkedHashMap<>();
     private final Map<String, Integer> plantIds = new LinkedHashMap<>();
     private boolean loggedIn;
+    private boolean idUsed;
 
     public TestData(TestContext context) {
         this.admin = context.newApiClient();
@@ -32,11 +33,13 @@ public class TestData {
 
     /** Puts the scenario id after the first word: "m6 Rose Bush" becomes "m6a1b2c Rose Bush". */
     public String plantName(String name) {
+        idUsed = true;
         return name.replaceFirst("^(\\w+)", "$1" + id);
     }
 
     /** Category names have a limit of 10 characters: "m6Garden" becomes "m6Gara1b2c". */
     public String categoryName(String name) {
+        idUsed = true;
         return name.substring(0, Math.min(5, name.length())) + id;
     }
 
@@ -95,16 +98,20 @@ public class TestData {
         }
     }
 
-    /** Deletes only what this scenario created: sales first, then plants, then categories. */
+    /** Deletes everything that has the id of this scenario, also what the test itself created. */
     public void cleanUp() {
-        plantIds.forEach((name, plantId) -> {
-            ApiResponse sales = admin.get(SALES, Map.of("search", plantName(name)));
-            sales.texts("data.content", "id").forEach(saleId -> admin.delete(SALES + "/" + saleId));
-            admin.delete(PLANTS + "/" + plantId);
-        });
-        // newest first, so sub-categories go before their main category
-        categoryIds.values().stream().sorted(Comparator.reverseOrder())
-                .forEach(categoryId -> admin.delete(CATEGORIES + "/" + categoryId));
+        if (idUsed) {
+            deleteAll(SALES);
+            deleteAll(PLANTS);
+            deleteAll(CATEGORIES);
+        }
+    }
+
+    /** Newest first, so sub-categories go before their main category. */
+    private void deleteAll(String path) {
+        admin().get(path, Map.of("search", id, "size", "100")).texts("data.content", "id").stream()
+                .map(Integer::valueOf).sorted(Comparator.reverseOrder())
+                .forEach(itemId -> admin.delete(path + "/" + itemId));
     }
 
     private void createCategory(String name, Integer parentId) {
