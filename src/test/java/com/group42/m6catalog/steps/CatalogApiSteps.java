@@ -29,7 +29,7 @@ public class CatalogApiSteps {
     @Given("{int} plants named {string} exist")
     public void plantsNamed(int count, String name) {
         for (int i = 1; i <= count; i++) {
-            data.createPlant(name + " " + i, "5.00", 10);
+            data.createPlant(String.format("%s %02d", name, i), "5.00", 10);
         }
     }
 
