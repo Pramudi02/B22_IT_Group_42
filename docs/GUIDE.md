@@ -23,7 +23,7 @@ git checkout -b 224169D-m1-category
 
 ## 3. Your files
 
-Work only in your own folder. `common`, `pom.xml` and the README are shared, so tell the group before changing them.
+Work only in your own folder. `common`, `jenkins`, `pom.xml` and the README are shared, so tell the group before changing them.
 
 ```
 m1category/
@@ -86,10 +86,13 @@ git commit -m "add category page"
 git push -u origin 224169D-m1-category
 ```
 
+Then check the build of your branch in Jenkins. How to start it is in the [README](../README.md#jenkins).
+
 ## 6. Before the pull request
 
 1. `git pull origin main`
 2. Run your own tests and the smoke checks.
 3. Open the pull request and ask another member to review it.
+4. Do not delete your branch after the merge.
 
 Check that the page classes have no assertions, nothing is hard-coded, and only your folder is changed.
