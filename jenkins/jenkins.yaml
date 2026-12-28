@@ -1,0 +1,59 @@
+# Jenkins settings, loaded at every start.
+# The passwords are read from config.local.properties, none are stored here.
+jenkins:
+  systemMessage: "Group 42 - QA Training App tests"
+  # one build at a time, because all builds test the same app
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${admin.password}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "http://localhost:9090/"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: GLOBAL
+              id: "qa-admin-password"
+              description: "Password of the app user admin"
+              secret: "${admin.password}"
+          - string:
+              scope: GLOBAL
+              id: "qa-client-password"
+              description: "Password of the app user user"
+              secret: "${client.password}"
+
+tool:
+  allure:
+    installations:
+      - name: "allure"
+        home: "${ALLURE_TOOL_HOME}"
+
+jobs:
+  - script: |
+      multibranchPipelineJob('Group-42') {
+        displayName('Group 42 - QA Training App tests')
+        branchSources {
+          git {
+            id('group-42')
+            remote('https://github.com/Pramudi02/B22_IT_Group_42.git')
+            includes('main ' + System.getenv('MEMBER_BRANCH'))
+          }
+        }
+        triggers {
+          periodicFolderTrigger { interval('5m') }
+        }
+        orphanedItemStrategy {
+          discardOldItems { numToKeep(10) }
+        }
+      }
