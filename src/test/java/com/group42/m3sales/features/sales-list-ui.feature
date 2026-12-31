@@ -93,3 +93,13 @@ Feature: Sales page
     And the sale of "m3 Restore Fern" is deleted and confirmed on the Sales page
     Then the Sales page shows the message "Sale deleted successfully"
     And the Admin Plants page shows the stock "10" for the sold plant "m3 Restore Fern"
+
+  @bug @G42-M3-BUG-02
+  Scenario: A date range in the wrong order shows an error and keeps the list
+    Given these plants exist:
+      | name         | price | stock |
+      | m3 List Fern | 10.00 | 10    |
+    And the admin has sold 1 of "m3 List Fern"
+    When the Sales page is opened with "soldFrom=2026-12-20&soldTo=2026-12-10" in the address
+    Then the Sold to error on the Sales page is "\"Sold to\" must be on or after \"Sold from\""
+    And the Sales page lists a sale of "m3 List Fern"
