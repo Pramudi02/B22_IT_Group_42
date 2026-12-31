@@ -59,6 +59,37 @@ public class UsersUiSteps {
         users.chooseStatus(option);
     }
 
+    @When("the user list button Deactivate of {string} is clicked")
+    public void clickDeactivate(String username) {
+        users.clickDeactivate(clients.realName(username));
+    }
+
+    @When("the users page dialog button Deactivate is clicked")
+    public void confirmDialog() {
+        users.confirmDialog();
+    }
+
+    @Then("the users page dialog has the title {string}")
+    public void dialogTitle(String expected) {
+        Check.eventually(page, expected, users::dialogTitle);
+    }
+
+    @Then("the users page dialog for {string} has the text {string}")
+    public void dialogText(String username, String text) {
+        String expected = text.replace(username, clients.realName(username));
+        Check.eventually(page, expected, users::dialogMessage);
+    }
+
+    @Then("the users page dialog has the buttons:")
+    public void dialogButtons(List<String> expected) {
+        Check.eventually(page, expected, users::dialogButtons);
+    }
+
+    @Then("the users page shows the alert {string}")
+    public void alert(String expected) {
+        Check.eventually(page, expected, users::alertText);
+    }
+
     @Then("the user list on the page includes {string}")
     public void includes(String username) {
         Check.eventually(page, true, () -> users.usernames().contains(clients.realName(username)));

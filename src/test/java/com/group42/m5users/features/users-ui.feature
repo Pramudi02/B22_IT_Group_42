@@ -74,3 +74,21 @@ Feature: Users page
     Then the users page shows the message "No users found"
     And the user list on the page has no users
     And the users page summary line is empty
+
+  @G42-M5-UI-08
+  Scenario: A user is deactivated after the prompt is confirmed
+    Given the M5 clients are registered:
+      | username    | full name       | email               |
+      | m5_client08 | M5 Client Eight | m5client08@test.com |
+    And the admin is logged in to the Admin App
+    And the users page is opened from the address bar
+    And the users page is searched for "m5_client08"
+    When the user list button Deactivate of "m5_client08" is clicked
+    Then the users page dialog has the title "Deactivate user"
+    And the users page dialog for "m5_client08" has the text "Are you sure you want to deactivate m5_client08?"
+    And the users page dialog has the buttons:
+      | Cancel     |
+      | Deactivate |
+    When the users page dialog button Deactivate is clicked
+    Then the users page shows the alert "User deactivated successfully."
+    And the user list row of "m5_client08" has a grey "Inactive" badge
