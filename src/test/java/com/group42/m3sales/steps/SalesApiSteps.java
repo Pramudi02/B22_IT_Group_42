@@ -1,6 +1,7 @@
 package com.group42.m3sales.steps;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.group42.common.support.TestContext;
@@ -38,6 +39,16 @@ public class SalesApiSteps {
         sales.sales(Map.of("search", data.plantName(text)));
     }
 
+    @When("the sales API list is searched for {string} with the customer type {string}")
+    public void searchByCustomerType(String text, String customerType) {
+        sales.sales(Map.of("search", data.plantName(text), "customerType", customerType));
+    }
+
+    @When("the plants in stock are requested from the sales API")
+    public void requestInStockPlants() {
+        sales.inStockPlants();
+    }
+
     @Then("the sales API list contains a sale of {string}")
     public void containsSale(String plant) {
         assertTrue(listed("plantName").contains(data.plantName(plant)));
@@ -46,6 +57,18 @@ public class SalesApiSteps {
     @Then("the sales API list contains only the sale of {string}")
     public void containsOnlySale(String plant) {
         assertEquals(List.of(data.plantName(plant)), listed("plantName"));
+    }
+
+    @Then("the sales API list contains only a purchase of the customer {string}")
+    public void containsOnlyCustomer(String customer) {
+        assertEquals(List.of(customer), listed("customer"));
+    }
+
+    @Then("the plants in stock include {string} but not {string}")
+    public void inStockPlants(String included, String excluded) {
+        List<String> names = context.api().lastResponse().texts("data", "name");
+        assertTrue(names.contains(data.plantName(included)));
+        assertFalse(names.contains(data.plantName(excluded)));
     }
 
     private List<String> listed(String field) {

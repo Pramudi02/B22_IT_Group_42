@@ -27,12 +27,35 @@ Feature: Sales API
     Then the status code is 200
     And the sales API list contains only the sale of "m3 Tulip Pot"
 
+  @G42-M3-API-03
+  Scenario: The customer type Client returns only client purchases
+    Given these plants exist:
+      | name           | price | stock |
+      | m3 Filter Fern | 5.00  | 10    |
+    And the admin has sold 1 of "m3 Filter Fern"
+    And the client "m3_client01" has bought 1 of "m3 Filter Fern"
+    And the API is used with an admin token
+    When the sales API list is searched for "m3 Filter Fern" with the customer type "CLIENT"
+    Then the status code is 200
+    And the sales API list contains only a purchase of the customer "m3_client01"
+
   @G42-M3-API-04
   Scenario: An invalid sort direction is rejected
     Given the API is used with an admin token
     When the sales API list is requested with "sortDir" set to "up"
     Then the status code is 400
     And the response message is "Invalid sortDir value. Allowed: asc, desc"
+
+  @G42-M3-API-05
+  Scenario: Only plants with stock can be sold
+    Given these plants exist:
+      | name          | price | stock |
+      | m3 Zero Fern  | 5.00  | 0     |
+      | m3 Stock Fern | 5.00  | 10    |
+    And the API is used with an admin token
+    When the plants in stock are requested from the sales API
+    Then the status code is 200
+    And the plants in stock include "m3 Stock Fern" but not "m3 Zero Fern"
 
   Scenario Outline: Reading the sales list <access> is refused
     Given the API is used <access>

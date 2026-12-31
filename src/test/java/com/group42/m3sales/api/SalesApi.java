@@ -17,6 +17,10 @@ public class SalesApi {
         return api.get("/api/admin/sales", params);
     }
 
+    public ApiResponse inStockPlants() {
+        return api.get("/api/admin/plants/in-stock");
+    }
+
     public ApiResponse sell(Integer plantId, int quantity) {
         Map<String, Object> sale = new HashMap<>();
         sale.put("plantId", plantId);
