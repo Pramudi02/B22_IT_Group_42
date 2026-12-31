@@ -27,4 +27,8 @@ public class SalesApi {
         sale.put("quantity", quantity);
         return api.post("/api/admin/sales", sale);
     }
+
+    public ApiResponse delete(int saleId) {
+        return api.delete("/api/admin/sales/" + saleId);
+    }
 }

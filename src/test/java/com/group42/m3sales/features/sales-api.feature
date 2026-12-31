@@ -108,6 +108,26 @@ Feature: Sales API
     Then the status code is 400
     And the response field "errors.plantId" is "Plant is required"
 
+  @G42-M3-API-12
+  Scenario: Deleting a sale restores the stock
+    Given these plants exist:
+      | name            | price | stock |
+      | m3 Restore Fern | 5.00  | 10    |
+    And the admin has sold 4 of "m3 Restore Fern"
+    And the stock of "m3 Restore Fern" is 6
+    And the API is used with an admin token
+    When the sale of "m3 Restore Fern" is deleted through the sales API
+    Then the status code is 200
+    And the response message is "Sale deleted successfully"
+    And the stock of "m3 Restore Fern" is 10
+
+  @G42-M3-API-13
+  Scenario: Deleting an unknown sale is rejected
+    Given the API is used with an admin token
+    When the sale with the ID 99999 is deleted through the sales API
+    Then the status code is 404
+    And the response message is "Sale not found"
+
   Scenario Outline: Reading the sales list <access> is refused
     Given the API is used <access>
     When the sales API list is requested

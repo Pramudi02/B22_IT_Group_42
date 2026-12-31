@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
 import com.group42.m3sales.api.SalesApi;
+import com.group42.m3sales.api.SalesData;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.math.BigDecimal;
@@ -17,11 +18,13 @@ public class SalesApiSteps {
 
     private final TestContext context;
     private final TestData data;
+    private final SalesData salesData;
     private final SalesApi sales;
 
-    public SalesApiSteps(TestContext context, TestData data) {
+    public SalesApiSteps(TestContext context, TestData data, SalesData salesData) {
         this.context = context;
         this.data = data;
+        this.salesData = salesData;
         this.sales = new SalesApi(context.api());
     }
 
@@ -58,6 +61,16 @@ public class SalesApiSteps {
     @When("a sale without a plant is sent to the sales API")
     public void sellWithoutPlant() {
         sales.sell(null, 1);
+    }
+
+    @When("the sale of {string} is deleted through the sales API")
+    public void delete(String plant) {
+        sales.delete(salesData.saleId(plant));
+    }
+
+    @When("the sale with the ID {int} is deleted through the sales API")
+    public void deleteById(int saleId) {
+        sales.delete(saleId);
     }
 
     @Then("the sales API list contains a sale of {string}")
