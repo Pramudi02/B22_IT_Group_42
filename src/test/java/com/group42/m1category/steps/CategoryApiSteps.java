@@ -122,6 +122,11 @@ public class CategoryApiSteps {
         assertEquals(data.categoryId(parentName), context.api().lastResponse().number("data.parentId"));
     }
 
+    @Then("the M1 category {string} still exists")
+    public void categoryStillExists(String name) {
+        assertTrue(data.existsById(name), "Expected category \"" + name + "\" to still exist");
+    }
+
     private Map<String, Object> categoryBody(String name, Integer parentId) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("name", name);

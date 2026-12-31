@@ -57,6 +57,37 @@ Feature: Category Management API
     And the response field "data.name" is "m1 Cacti"
     And the M1 category response parentId matches "m1 Indoor"
 
+  @G42-M1-API-07
+  Scenario: Verify category creation with an empty name is rejected
+    Given the API is used with an admin token
+    When the M1 category "" is created with a null parent ID
+    Then the status code is 400
+    And the response field "errors.name" is "Category name is required"
+
+  @G42-M1-API-08
+  Scenario: Verify a category name shorter than 3 characters is rejected
+    Given the API is used with an admin token
+    When the M1 category "Al" is created with a null parent ID
+    Then the status code is 400
+    And the response field "errors.name" is "Category name must be between 3 and 10 characters"
+
+  @G42-M1-API-09
+  Scenario: Verify a case-insensitive duplicate main category name is rejected
+    Given the API is used with an admin token
+    And the M1 main category "m1 Herbs" exists
+    When the M1 category "M1 HERBS" is created with a null parent ID
+    Then the status code is 409
+    And the response field "errors.name" is "Category name already exists"
+
+  @G42-M1-API-10
+  Scenario: Verify using a sub-category as a parent is rejected
+    Given the API is used with an admin token
+    And the M1 main category "m1 Indoor" exists with sub-category "m1 Cactus"
+    And the M1 category "m1 Moss" does not exist
+    When the M1 category "m1 Moss" is created under parent "m1 Cactus"
+    Then the status code is 400
+    And the response field "errors.parentId" is "Parent category must be a main category"
+
   @G42-M1-API-11
   Scenario: Verify an existing main category name can be updated
     Given the API is used with an admin token
@@ -73,3 +104,12 @@ Feature: Category Management API
     When the M1 category "m1 Vines" is deleted by ID
     Then the status code is 200
     And the response message is "Category deleted successfully"
+
+  @G42-M1-API-13
+  Scenario: Verify deletion of a main category with sub-categories is blocked
+    Given the API is used with an admin token
+    And the M1 main category "m1 Outdoor" exists with sub-category "m1 Shrubs"
+    When the M1 category "m1 Outdoor" is deleted by ID
+    Then the status code is 409
+    And the response message is "Category cannot be deleted because it has 1 sub-category."
+    And the M1 category "m1 Outdoor" still exists

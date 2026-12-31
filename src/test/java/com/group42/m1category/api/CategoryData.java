@@ -74,6 +74,10 @@ public class CategoryData {
         }
     }
 
+    public boolean existsById(String name) {
+        return categories().get(categoryId(name)).status() == 200;
+    }
+
     /** Deletes the categories of this scenario, newest first. Other records are never touched. */
     public void cleanUp() {
         List<String> failures = new ArrayList<>();
