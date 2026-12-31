@@ -48,3 +48,33 @@ Feature: Sell Plant page
     And Sell is clicked on the Sell Plant page
     Then the Sales page shows the message "Sale completed successfully"
     And the Admin Plants page shows the stock "7" for the sold plant "m3 Stock Down Fern"
+
+  Scenario Outline: Selling <quantity> with stock <stock> shows an error
+    Given these plants exist:
+      | name    | price   | stock   |
+      | <plant> | <price> | <stock> |
+    And the Sell Plant page is open
+    When "<plant>" is selected on the Sell Plant page
+    And the quantity "<quantity>" is entered on the Sell Plant page
+    And Sell is clicked on the Sell Plant page
+    Then the quantity error on the Sell Plant page is "<message>"
+    And no sale is recorded from the Sell Plant page
+    And the stock of "<plant>" is <stock>
+
+    @G42-M3-UI-11
+    Examples: Below the lowest quantity
+      | plant       | price | stock | quantity | message                         |
+      | m3 Qty Fern | 8.00  | 10    | 0        | Quantity must be greater than 0 |
+
+    @G42-M3-UI-12
+    Examples: One more than the stock
+      | plant        | price | stock | quantity | message                         |
+      | m3 Four Fern | 6.00  | 4     | 5        | Only 4 items available in stock |
+
+  @G42-M3-UI-13
+  Scenario: A sale without a plant is rejected
+    Given the Sell Plant page is open
+    When the quantity "1" is entered on the Sell Plant page
+    And Sell is clicked on the Sell Plant page
+    Then the plant error on the Sell Plant page is "Plant is required"
+    And no sale is recorded from the Sell Plant page
