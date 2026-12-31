@@ -151,3 +151,14 @@ Feature: User Management API
     When the M5 client purchases are requested with the old token
     Then the status code is 401
     And the response message is "Invalid or expired token"
+
+  @bug @G42-M5-BUG-02
+  Scenario: A deactivated client's token is refused by the Admin APIs
+    Given the M5 clients are registered:
+      | username | full name  | email            |
+      | m5_bug02 | M5 Bug Two | m5bug02@test.com |
+    And the M5 client "m5_bug02" is logged in to the API
+    And the M5 client "m5_bug02" is deactivated
+    When the user list API is called without parameters
+    Then the status code is 401
+    And the response message is "Your account is inactive. Please contact support."
