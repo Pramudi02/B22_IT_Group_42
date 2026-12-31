@@ -3,6 +3,7 @@ package com.group42.m5users.pages;
 import com.group42.common.pages.BasePage;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import java.util.ArrayList;
 import java.util.List;
 
 public class UsersPage extends BasePage {
@@ -27,6 +28,24 @@ public class UsersPage extends BasePage {
     /** Usernames on this page of the list, in the order they are shown. */
     public List<String> usernames() {
         return byTestId("users-table").locator(".user-username").allInnerTexts();
+    }
+
+    /** Usernames on all pages of the list, read with the Next button. */
+    public List<String> usernamesOnAllPages() {
+        page.waitForCondition(() -> !summary().isEmpty());
+        List<String> all = new ArrayList<>(usernames());
+        while (hasNextPage()) {
+            nextPage();
+            all.addAll(usernames());
+        }
+        return all;
+    }
+
+    /** Clicks Next and waits until the list shows the next page. */
+    public void nextPage() {
+        String before = summary();
+        nextButton().click();
+        page.waitForCondition(() -> !summary().equals(before));
     }
 
     public String fullName(String username) {
@@ -57,6 +76,14 @@ public class UsersPage extends BasePage {
 
     public String summary() {
         return byTestId("list-summary").innerText();
+    }
+
+    private boolean hasNextPage() {
+        return nextButton().count() > 0 && nextButton().isEnabled();
+    }
+
+    private Locator nextButton() {
+        return byTestId("pagination").getByLabel("Next page");
     }
 
     private Locator badge(String username) {
