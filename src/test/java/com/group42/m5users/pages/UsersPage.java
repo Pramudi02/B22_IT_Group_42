@@ -17,6 +17,10 @@ public class UsersPage extends BasePage {
         page.navigate("/admin/users");
     }
 
+    public void reload() {
+        page.reload();
+    }
+
     public void search(String text) {
         byTestId("user-search").fill(text);
         byTestId("user-search-button").click();
@@ -117,8 +121,10 @@ public class UsersPage extends BasePage {
         return dialog().locator(".modal-footer button").allInnerTexts();
     }
 
+    /** Clicks Cancel and waits until the dialog is completely closed. */
     public void cancelDialog() {
         byTestId("confirm-cancel").click();
+        page.waitForCondition(() -> page.locator(".modal-backdrop").count() == 0);
     }
 
     public void confirmDialog() {

@@ -69,6 +69,16 @@ public class UsersUiSteps {
         users.confirmDialog();
     }
 
+    @When("the users page dialog button Cancel is clicked")
+    public void cancelDialog() {
+        users.cancelDialog();
+    }
+
+    @When("the users page is reloaded")
+    public void reload() {
+        users.reload();
+    }
+
     @Then("the users page dialog has the title {string}")
     public void dialogTitle(String expected) {
         Check.eventually(page, expected, users::dialogTitle);
@@ -88,6 +98,11 @@ public class UsersUiSteps {
     @Then("the users page shows the alert {string}")
     public void alert(String expected) {
         Check.eventually(page, expected, users::alertText);
+    }
+
+    @Then("the users page shows no alert")
+    public void noAlert() {
+        Check.eventually(page, "", users::alertText);
     }
 
     @Then("the user list on the page includes {string}")

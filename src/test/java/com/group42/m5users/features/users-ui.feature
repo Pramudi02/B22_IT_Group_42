@@ -92,3 +92,20 @@ Feature: Users page
     When the users page dialog button Deactivate is clicked
     Then the users page shows the alert "User deactivated successfully."
     And the user list row of "m5_client08" has a grey "Inactive" badge
+
+  @G42-M5-UI-09 @bug @G42-M5-BUG-01
+  Scenario: Cancelling the prompt does not deactivate the user
+    Given the M5 clients are registered:
+      | username    | full name      | email               |
+      | m5_client09 | M5 Client Nine | m5client09@test.com |
+    And the admin is logged in to the Admin App
+    And the users page is opened from the address bar
+    And the users page is searched for "m5_client09"
+    When the user list button Deactivate of "m5_client09" is clicked
+    And the users page dialog button Cancel is clicked
+    Then the users page shows no alert
+    When the users page is reloaded
+    And the users page is searched for "m5_client09"
+    Then the user list row of "m5_client09" has a green "Active" badge
+    And the user list row of "m5_client09" has only the action "Deactivate"
+    And the M5 client "m5_client09" still has the status "ACTIVE"
