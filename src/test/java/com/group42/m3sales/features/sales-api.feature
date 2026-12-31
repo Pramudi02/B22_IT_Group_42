@@ -1,6 +1,32 @@
 @m3 @api
 Feature: Sales API
 
+  @G42-M3-API-01
+  Scenario: The sales list uses the default paging
+    Given these plants exist:
+      | name        | price | stock |
+      | m3 Api Fern | 5.00  | 10    |
+    And the admin has sold 1 of "m3 Api Fern"
+    And the API is used with an admin token
+    When the sales API list is requested
+    Then the status code is 200
+    And the response field "data.page" is "1"
+    And the response field "data.size" is "10"
+    And the sales API list contains a sale of "m3 Api Fern"
+
+  @G42-M3-API-02
+  Scenario: Search finds part of a plant name in any letter case
+    Given these plants exist:
+      | name         | price | stock |
+      | m3 Tulip Pot | 5.00  | 10    |
+      | m3 Daisy Pot | 5.00  | 10    |
+    And the admin has sold 1 of "m3 Tulip Pot"
+    And the admin has sold 1 of "m3 Daisy Pot"
+    And the API is used with an admin token
+    When the sales API list is searched for "M3 TUL"
+    Then the status code is 200
+    And the sales API list contains only the sale of "m3 Tulip Pot"
+
   @G42-M3-API-04
   Scenario: An invalid sort direction is rejected
     Given the API is used with an admin token
