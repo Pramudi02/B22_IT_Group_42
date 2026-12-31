@@ -143,3 +143,14 @@ Feature: Sales API
     Examples: Client account
       | access              | status | message                                           |
       | with a client token | 403    | You do not have permission to access this resource |
+
+  @bug @G42-M3-BUG-01
+  Scenario: Deleting a client purchase restores the stock
+    Given these plants exist:
+      | name            | price | stock |
+      | m3 Restore Fern | 12.50 | 10    |
+    And the client "m3_client01" has bought 3 of "m3 Restore Fern"
+    And the API is used with an admin token
+    When the sale of "m3 Restore Fern" is deleted through the sales API
+    Then the status code is 200
+    And the stock of "m3 Restore Fern" is 10
