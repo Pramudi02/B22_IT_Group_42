@@ -61,3 +61,10 @@ Feature: Dashboard page
     When the users page is opened from the address bar
     And the users page status filter is changed to "All"
     Then the dashboard count "Total users" equals the total in the user list summary
+
+  @bug @G42-M5-BUG-03
+  Scenario: The "View users" link of the Client Users card opens the users page
+    Given the admin is logged in to the Admin App
+    And the dashboard is open
+    When the dashboard link View users is clicked
+    Then the page address is "/admin/users"

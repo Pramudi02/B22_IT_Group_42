@@ -39,6 +39,11 @@ public class DashboardUiSteps {
         this.users = new UsersPage(page);
     }
 
+    @Given("the dashboard is open")
+    public void open() {
+        dashboard.open();
+    }
+
     @Given("the dashboard is opened and its values are kept")
     public void keepValues() {
         dashboard.open();
@@ -57,7 +62,7 @@ public class DashboardUiSteps {
     }
 
     @When("the dashboard is opened again")
-    public void open() {
+    public void openAgain() {
         dashboard.open();
         countsNow = counts();
         revenueNow = dashboard.totalRevenue();
@@ -67,6 +72,11 @@ public class DashboardUiSteps {
     public void openSales(String customerType) {
         sales.open();
         sales.chooseCustomerType(customerType);
+    }
+
+    @When("the dashboard link View users is clicked")
+    public void clickViewUsers() {
+        dashboard.clickViewUsers();
     }
 
     @Then("the dashboard counts changed by:")
