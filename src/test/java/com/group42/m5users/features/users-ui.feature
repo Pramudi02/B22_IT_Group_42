@@ -39,3 +39,15 @@ Feature: Users page
     When the users page is searched for "m5_client04"
     Then the user list row of "m5_client04" has a grey "Inactive" badge
     And the user list row of "m5_client04" has only the action "Activate"
+
+  @G42-M5-UI-05
+  Scenario: Search finds part of an email in any letter case
+    Given the M5 clients are registered:
+      | username   | full name     | email              |
+      | m5_mail05  | M5 Mail Five  | m5find05@test.com  |
+      | m5_other05 | M5 Other Five | m5other05@test.com |
+    And the admin is logged in to the Admin App
+    And the users page is opened from the address bar
+    When the users page is searched in capital letters for "m5find05@test" without the "m5"
+    Then the user list on the page shows only:
+      | m5_mail05 |

@@ -48,6 +48,16 @@ public class UsersUiSteps {
         users.search(clients.realName(text));
     }
 
+    @When("the users page is searched in capital letters for {string} without the {string}")
+    public void searchInCapitals(String text, String prefix) {
+        users.search(clients.realName(text).substring(prefix.length()).toUpperCase());
+    }
+
+    @Then("the user list on the page shows only:")
+    public void showsOnly(List<String> usernames) {
+        Check.eventually(page, usernames.stream().map(clients::realName).toList(), users::usernames);
+    }
+
     @Then("the user list row of {string} has the full name {string} and the email {string}")
     public void rowDetails(String username, String fullName, String email) {
         String user = clients.realName(username);
