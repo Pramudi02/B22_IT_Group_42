@@ -27,6 +27,35 @@ public class CategoryListPage extends BasePage {
         byTestId("category-parent-filter").selectOption(new SelectOption().setLabel(parentName));
     }
 
+    public void clickReset() {
+        byTestId("category-reset-button").click();
+        waitForListLoaded();
+    }
+
+    public String searchInputValue() {
+        return byTestId("category-search").inputValue();
+    }
+
+    public String selectedParentLabel() {
+        return byTestId("category-parent-filter").locator("option:checked").innerText().trim();
+    }
+
+    public String idSortOrder() {
+        return byTestId("categories-table").locator("th[data-sort='id']").getAttribute("aria-sort");
+    }
+
+    public String currentUrl() {
+        return page.url();
+    }
+
+    public String summaryText() {
+        return byTestId("list-summary").innerText().trim();
+    }
+
+    public String paginationText() {
+        return byTestId("pagination").innerText().trim();
+    }
+
     public void sortByNameDescending() {
         Locator header = nameSortHeader();
         Locator button = header.locator("button");
