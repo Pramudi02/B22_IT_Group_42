@@ -1,0 +1,80 @@
+package com.group42.m1category.pages;
+
+import com.group42.common.pages.BasePage;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.SelectOption;
+import java.util.List;
+import java.util.regex.Pattern;
+
+public class CategoryListPage extends BasePage {
+
+    public CategoryListPage(Page page) {
+        super(page);
+    }
+
+    public void open() {
+        page.navigate("/admin/categories");
+        waitForListLoaded();
+    }
+
+    public void search(String text) {
+        byTestId("category-search").fill(text);
+        byTestId("category-search-button").click();
+    }
+
+    public void filterByParent(String parentName) {
+        byTestId("category-parent-filter").selectOption(new SelectOption().setLabel(parentName));
+    }
+
+    public void sortByNameDescending() {
+        Locator header = nameSortHeader();
+        Locator button = header.locator("button");
+        if (!"descending".equals(header.getAttribute("aria-sort"))) {
+            button.click();
+            page.waitForCondition(() -> "ascending".equals(header.getAttribute("aria-sort")));
+            button.click();
+            page.waitForCondition(() -> "descending".equals(header.getAttribute("aria-sort")));
+        }
+    }
+
+    public void clickEdit(String categoryName) {
+        row(categoryName).locator(".btn-edit").click();
+    }
+
+    public void clickDelete(String categoryName) {
+        row(categoryName).locator(".btn-delete").click();
+        byTestId("confirm-dialog").waitFor();
+    }
+
+    public void confirmDelete() {
+        byTestId("confirm-ok").click();
+    }
+
+    public List<String> categoryNames() {
+        return byTestId("categories-table").locator("tbody tr .category-name").allInnerTexts();
+    }
+
+    public String parentOf(String categoryName) {
+        return row(categoryName).locator(".category-parent").innerText().trim();
+    }
+
+    public String emptyMessage() {
+        return byTestId("categories-empty").innerText().trim();
+    }
+
+    private Locator nameSortHeader() {
+        return byTestId("categories-table").locator("th[data-sort='name']");
+    }
+
+    private Locator row(String categoryName) {
+        Pattern exact = Pattern.compile("^" + Pattern.quote(categoryName) + "$");
+        return byTestId("categories-table").locator("tbody tr")
+                .filter(new Locator.FilterOptions().setHas(
+                        page.locator(".category-name", new Page.LocatorOptions().setHasText(exact))));
+    }
+
+    private void waitForListLoaded() {
+        page.waitForCondition(() -> !byTestId("categories-table").locator("tbody").innerText().contains("Loading"));
+    }
+}
