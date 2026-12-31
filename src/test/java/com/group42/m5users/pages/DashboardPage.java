@@ -2,6 +2,7 @@ package com.group42.m5users.pages;
 
 import com.group42.common.pages.BasePage;
 import com.microsoft.playwright.Page;
+import java.math.BigDecimal;
 
 public class DashboardPage extends BasePage {
 
@@ -29,13 +30,34 @@ public class DashboardPage extends BasePage {
         return count("dashboard-low-stock");
     }
 
-    private int count(String testId) {
-        return Integer.parseInt(value(testId).replace(",", ""));
+    public int totalSales() {
+        return count("dashboard-total-sales");
     }
 
-    /** Waits for a number, because the cards show "…" until the values are loaded. */
+    /** Keeps the decimal places that the page shows. */
+    public BigDecimal totalRevenue() {
+        return new BigDecimal(value("dashboard-total-revenue"));
+    }
+
+    public int totalUsers() {
+        return count("dashboard-total-users");
+    }
+
+    public int activeUsers() {
+        return count("dashboard-active-users");
+    }
+
+    public int inactiveUsers() {
+        return count("dashboard-inactive-users");
+    }
+
+    private int count(String testId) {
+        return Integer.parseInt(value(testId));
+    }
+
+    /** Value without commas. Waits for a number, because the cards show "…" until the values are loaded. */
     private String value(String testId) {
         page.waitForCondition(() -> byTestId(testId).innerText().matches(".*\\d.*"));
-        return byTestId(testId).innerText().trim();
+        return byTestId(testId).innerText().trim().replace(",", "");
     }
 }
