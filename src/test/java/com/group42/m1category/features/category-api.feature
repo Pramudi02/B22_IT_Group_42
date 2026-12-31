@@ -56,3 +56,20 @@ Feature: Category Management API
     Then the status code is 201
     And the response field "data.name" is "m1 Cacti"
     And the M1 category response parentId matches "m1 Indoor"
+
+  @G42-M1-API-11
+  Scenario: Verify an existing main category name can be updated
+    Given the API is used with an admin token
+    And the M1 main category "m1 Shade" exists
+    And the M1 category "m1 Shade2" does not exist
+    When the M1 category "m1 Shade" is updated to "m1 Shade2" with a null parent ID
+    Then the status code is 200
+    And the response field "data.name" is "m1 Shade2"
+
+  @G42-M1-API-12
+  Scenario: Verify a category without sub-categories or plants can be deleted
+    Given the API is used with an admin token
+    And the M1 main category "m1 Vines" exists
+    When the M1 category "m1 Vines" is deleted by ID
+    Then the status code is 200
+    And the response message is "Category deleted successfully"

@@ -83,6 +83,16 @@ public class CategoryApiSteps {
         data.trackCreated(categories.create(categoryBody(name, data.categoryId(parentName))));
     }
 
+    @When("the M1 category {string} is updated to {string} with a null parent ID")
+    public void updateCategoryWithNullParent(String existingName, String newName) {
+        categories.update(data.categoryId(existingName), categoryBody(newName, null));
+    }
+
+    @When("the M1 category {string} is deleted by ID")
+    public void deleteCategoryById(String name) {
+        categories.delete(data.categoryId(name));
+    }
+
     @Then("the category list contains only {string}")
     public void listContainsOnly(String name) {
         assertEquals(List.of(name), context.api().lastResponse().texts("data.content", "name"));
