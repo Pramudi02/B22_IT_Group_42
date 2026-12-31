@@ -6,6 +6,7 @@ import com.group42.common.api.AuthApi;
 import com.group42.common.support.Config;
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -15,6 +16,7 @@ public class SalesData {
     private final TestContext context;
     private final TestData data;
     private final Map<String, Integer> saleIds = new HashMap<>();
+    private final Map<String, Instant> soldDates = new HashMap<>();
 
     public SalesData(TestContext context, TestData data) {
         this.context = context;
@@ -22,9 +24,9 @@ public class SalesData {
     }
 
     public void sellAsAdmin(String plant, int quantity) {
-        ApiClient admin = context.newApiClient();
-        login(admin, new AuthApi(admin).adminLogin(Config.get("admin.username"), Config.get("admin.password")));
-        remember(plant, new SalesApi(admin).sell(data.plantId(plant), quantity));
+        ApiResponse sale = new SalesApi(admin()).sell(data.plantId(plant), quantity);
+        remember(plant, sale);
+        soldDates.put(plant, Instant.parse(sale.text("data.soldDate")));
     }
 
     public void buyAsClient(String username, String plant, int quantity) {
@@ -38,6 +40,22 @@ public class SalesData {
     /** ID of the last sale or purchase of the plant. */
     public int saleId(String plant) {
         return saleIds.get(plant);
+    }
+
+    /** Time of the last admin sale of the plant. */
+    public Instant soldDate(String plant) {
+        return soldDates.get(plant);
+    }
+
+    /** Number of all sales in the app. */
+    public int totalSales() {
+        return new SalesApi(admin()).sales(Map.of()).number("data.totalElements");
+    }
+
+    private ApiClient admin() {
+        ApiClient admin = context.newApiClient();
+        login(admin, new AuthApi(admin).adminLogin(Config.get("admin.username"), Config.get("admin.password")));
+        return admin;
     }
 
     private void login(ApiClient api, ApiResponse login) {
