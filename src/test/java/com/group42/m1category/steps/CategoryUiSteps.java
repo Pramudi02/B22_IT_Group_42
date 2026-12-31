@@ -30,7 +30,7 @@ public class CategoryUiSteps {
     private final CategoryData data;
     private final CategoryListPage listPage;
     private final CategoryFormPage formPage;
-    private String lastListApiResponse;
+    private ApiResponse lastListApiResponse;
 
     public CategoryUiSteps(TestContext context, CategoryData data) {
         this.page = context.page();
@@ -47,7 +47,7 @@ public class CategoryUiSteps {
 
     @When("the M1 category list page is opened with query {string}")
     public void openCategoryListWithQuery(String query) {
-        lastListApiResponse = listPage.openWithQueryAndCaptureApiStatus(query);
+        lastListApiResponse = listPage.openWithQueryAndCaptureApiResponse(query);
     }
 
     @When("{string} is searched on the M1 category list page")
@@ -184,13 +184,15 @@ public class CategoryUiSteps {
         String alert = listPage.alertText();
         List<String> names = listPage.categoryNames();
         String tableBody = listPage.tableBodyText();
+        String apiDetails = "HTTP " + lastListApiResponse.status() + " " + lastListApiResponse.body();
         assertAll(
                 () -> assertEquals("", alert,
-                        "Invalid size should fall back to default without error alert (API: "
-                                + lastListApiResponse + ")"),
+                        "Invalid size should fall back to default without error alert (API: " + apiDetails + ")"),
                 () -> assertTrue(names.containsAll(expectedAll),
                         "Expected the 4 categories to be displayed (actual rows: " + names
-                                + ", table: \"" + tableBody + "\", API: " + lastListApiResponse + ")")
+                                + ", table: \"" + tableBody + "\", API: " + apiDetails + ")"),
+                () -> assertEquals("10", lastListApiResponse.text("data.size"),
+                        "Invalid size should fall back to default page size 10 (API: " + apiDetails + ")")
         );
     }
 

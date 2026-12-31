@@ -1,5 +1,6 @@
 package com.group42.m1category.pages;
 
+import com.group42.common.api.ApiResponse;
 import com.group42.common.pages.BasePage;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -20,12 +21,12 @@ public class CategoryListPage extends BasePage {
     }
 
     /** Opens /admin/categories with query parameters and captures the list API response. */
-    public String openWithQueryAndCaptureApiStatus(String query) {
+    public ApiResponse openWithQueryAndCaptureApiResponse(String query) {
         Response apiResponse = page.waitForResponse(
                 response -> response.url().contains("/api/admin/categories?"),
                 () -> page.navigate("/admin/categories?" + query));
         waitForListLoaded();
-        return apiResponse.status() + " " + apiResponse.text();
+        return new ApiResponse(apiResponse.status(), apiResponse.text());
     }
 
     public String tableBodyText() {
