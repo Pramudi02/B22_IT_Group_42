@@ -27,3 +27,15 @@ Feature: Users page
     And the user list row of "m5_client03" has today's Sri Lanka date as the registered date
     And the user list row of "m5_client03" has a green "Active" badge
     And the user list row of "m5_client03" has only the action "Deactivate"
+
+  @G42-M5-UI-04
+  Scenario: The row of an Inactive user shows a grey badge and only Activate
+    Given the M5 clients are registered:
+      | username    | full name      | email               |
+      | m5_client04 | M5 Client Four | m5client04@test.com |
+    And the M5 client "m5_client04" is deactivated
+    And the admin is logged in to the Admin App
+    And the users page is opened from the address bar
+    When the users page is searched for "m5_client04"
+    Then the user list row of "m5_client04" has a grey "Inactive" badge
+    And the user list row of "m5_client04" has only the action "Activate"
