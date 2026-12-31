@@ -87,6 +87,16 @@ public class SalesListUiSteps {
         Check.eventually(page, plants.stream().map(data::plantName).toList(), salesPage::plantNames);
     }
 
+    @Then("the Sales page lists a sale of {string}")
+    public void listsSale(String plant) {
+        Check.eventually(page, true, () -> salesPage.plantNames().contains(data.plantName(plant)));
+    }
+
+    @Then("the Sold to error on the Sales page is {string}")
+    public void soldToError(String expected) {
+        Check.eventually(page, expected, salesPage::soldToError);
+    }
+
     @Then("the Sales page is empty with the message {string}")
     public void empty(String expected) {
         Check.eventually(page, expected, salesPage::emptyMessage);

@@ -60,6 +60,10 @@ public class SalesListPage extends BasePage {
         return row(plant).locator(".sale-customer").innerText();
     }
 
+    public String soldToError() {
+        return byTestId("sale-sold-to-error").innerText();
+    }
+
     public String emptyMessage() {
         return byTestId("sales-empty").innerText();
     }
