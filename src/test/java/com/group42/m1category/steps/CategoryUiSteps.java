@@ -11,11 +11,15 @@ import com.group42.m1category.api.CategoryData;
 import com.group42.m1category.pages.CategoryFormPage;
 import com.group42.m1category.pages.CategoryListPage;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.ViewportSize;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.function.Executable;
 
 public class CategoryUiSteps {
 
@@ -187,6 +191,37 @@ public class CategoryUiSteps {
                         "Expected the 4 categories to be displayed (actual rows: " + names
                                 + ", table: \"" + tableBody + "\", API: " + lastListApiResponse + ")")
         );
+    }
+
+    @Then("the M1 admin top bar displays {string} across category pages on desktop and mobile viewports for {string}")
+    public void adminTopBarDisplays(String expectedBrand, String editCategoryName) {
+        int editId = data.categoryId(editCategoryName);
+        ViewportSize originalViewport = page.viewportSize();
+        Map<String, String> observed = new LinkedHashMap<>();
+        try {
+            for (int[] size : new int[][] {{1280, 800}, {480, 800}}) {
+                String viewportLabel = size[0] + "px";
+                page.setViewportSize(size[0], size[1]);
+
+                listPage.open();
+                observed.put("/admin/categories (" + viewportLabel + ")", listPage.topBarBrandText());
+
+                formPage.openAdd();
+                observed.put("/admin/categories/add (" + viewportLabel + ")", formPage.topBarBrandText());
+
+                formPage.openEdit(editId);
+                observed.put("/admin/categories/edit/" + editId + " (" + viewportLabel + ")", formPage.topBarBrandText());
+            }
+        } finally {
+            if (originalViewport != null) {
+                page.setViewportSize(originalViewport.width, originalViewport.height);
+            }
+        }
+        List<Executable> checks = observed.entrySet().stream()
+                .<Executable>map(entry -> () -> assertEquals(expectedBrand, entry.getValue(),
+                        "Top bar brand on " + entry.getKey()))
+                .toList();
+        assertAll(checks);
     }
 
     @Then("the M1 category page alert is {string}")

@@ -159,3 +159,10 @@ Feature: Category Management UI
     And the M1 main category "m1 Garden" exists with sub-category "m1 Roses"
     When the M1 category list page is opened with query "size=101"
     Then the M1 category list page loads the 4 test categories without an error alert
+
+  @bug @G42-M1-BUG-03
+  Scenario: Admin top navigation bar displays the correctly spelled application name
+    Given the admin is logged in to the Admin App
+    And the M1 main category "m1 Indoor" exists with sub-category "m1 Cactus"
+    And the M1 main category "m1 Garden" exists with sub-category "m1 Roses"
+    Then the M1 admin top bar displays "QA Training App · Admin" across category pages on desktop and mobile viewports for "m1 Indoor"
