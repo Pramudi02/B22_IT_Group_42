@@ -55,6 +55,11 @@ public class SalesApiSteps {
         sales.sell(data.plantId(plant), quantity);
     }
 
+    @When("a sale without a plant is sent to the sales API")
+    public void sellWithoutPlant() {
+        sales.sell(null, 1);
+    }
+
     @Then("the sales API list contains a sale of {string}")
     public void containsSale(String plant) {
         assertTrue(listed("plantName").contains(data.plantName(plant)));

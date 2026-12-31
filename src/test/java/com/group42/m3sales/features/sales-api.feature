@@ -77,6 +77,37 @@ Feature: Sales API
     Then the status code is 201
     And the stock of "m3 Down Fern" is 7
 
+  Scenario Outline: Selling <quantity> with stock <stock> is rejected
+    Given these plants exist:
+      | name    | price | stock   |
+      | <plant> | 5.00  | <stock> |
+    And the API is used with an admin token
+    When <quantity> of "<plant>" are sold through the sales API
+    Then the status code is <status>
+    And the response field "<field>" is "<message>"
+
+    @G42-M3-API-08
+    Examples: Below the lowest quantity
+      | plant       | stock | quantity | status | field           | message                         |
+      | m3 Qty Fern | 10    | 0        | 400    | errors.quantity | Quantity must be greater than 0 |
+
+    @G42-M3-API-09
+    Examples: One more than the stock
+      | plant         | stock | quantity | status | field           | message                         |
+      | m3 Short Fern | 3     | 4        | 400    | errors.quantity | Only 3 items available in stock |
+
+    @G42-M3-API-10
+    Examples: Sold out
+      | plant         | stock | quantity | status | field   | message                    |
+      | m3 Empty Fern | 0     | 1        | 409    | message | This plant is out of stock |
+
+  @G42-M3-API-11
+  Scenario: A sale without a plant is rejected
+    Given the API is used with an admin token
+    When a sale without a plant is sent to the sales API
+    Then the status code is 400
+    And the response field "errors.plantId" is "Plant is required"
+
   Scenario Outline: Reading the sales list <access> is refused
     Given the API is used <access>
     When the sales API list is requested
