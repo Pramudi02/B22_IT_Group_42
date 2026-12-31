@@ -1,6 +1,8 @@
 package com.group42.m1category.steps;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.group42.common.support.TestContext;
 import com.group42.m1category.api.CategoryApi;
@@ -34,14 +36,59 @@ public class CategoryApiSteps {
         names.forEach(data::createMainCategory);
     }
 
+    @Given("the M1 main category {string} exists")
+    public void mainCategoryExists(String name) {
+        data.createMainCategory(name);
+    }
+
+    @Given("the M1 main category {string} exists with sub-category {string}")
+    public void mainCategoryWithSubExists(String mainName, String subName) {
+        data.createMainCategory(mainName);
+        data.createSubCategory(subName, mainName);
+    }
+
     @When("the category list is searched for {string}")
     public void searchCategoryList(String text) {
         categories.list(Map.of("search", text));
     }
 
+    @When("the M1 main category list is requested")
+    public void requestMainCategories() {
+        categories.mainCategories();
+    }
+
+    @When("the M1 sub-category list is requested")
+    public void requestSubCategories() {
+        categories.subCategories();
+    }
+
+    @When("the M1 category {string} is requested by ID")
+    public void requestCategoryById(String name) {
+        categories.get(data.categoryId(name));
+    }
+
     @Then("the category list contains only {string}")
     public void listContainsOnly(String name) {
         assertEquals(List.of(name), context.api().lastResponse().texts("data.content", "name"));
+    }
+
+    @Then("the M1 category response data includes {string}")
+    public void responseDataIncludes(String name) {
+        assertTrue(context.api().lastResponse().texts("data", "name").contains(name));
+    }
+
+    @Then("every category in the M1 response data has no parent")
+    public void everyCategoryHasNoParent() {
+        List<String> parentIds = context.api().lastResponse().texts("data", "parentId");
+        assertFalse(parentIds.isEmpty(), "Expected at least one main category");
+        assertTrue(parentIds.stream().allMatch("null"::equals), "Parent IDs: " + parentIds);
+    }
+
+    @Then("every category in the M1 response data has a parent")
+    public void everyCategoryHasParent() {
+        List<String> parentIds = context.api().lastResponse().texts("data", "parentId");
+        assertFalse(parentIds.isEmpty(), "Expected at least one sub-category");
+        assertTrue(parentIds.stream().noneMatch("null"::equals), "Parent IDs: " + parentIds);
     }
 
     /** Runs before the shared hook closes the Playwright context (higher order runs first). */

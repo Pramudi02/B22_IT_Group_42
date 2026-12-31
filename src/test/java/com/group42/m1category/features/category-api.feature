@@ -11,3 +11,29 @@ Feature: Category Management API
     When the category list is searched for "INDO"
     Then the status code is 200
     And the category list contains only "m1 Indoor"
+
+  @G42-M1-API-02
+  Scenario: Verify the main category endpoint returns only main categories
+    Given the API is used with an admin token
+    And the M1 main category "m1 Indoor" exists with sub-category "m1 Cactus"
+    When the M1 main category list is requested
+    Then the status code is 200
+    And the M1 category response data includes "m1 Indoor"
+    And every category in the M1 response data has no parent
+
+  @G42-M1-API-03
+  Scenario: Verify the sub-category endpoint returns only sub-categories
+    Given the API is used with an admin token
+    And the M1 main category "m1 Indoor" exists with sub-category "m1 Cactus"
+    When the M1 sub-category list is requested
+    Then the status code is 200
+    And the M1 category response data includes "m1 Cactus"
+    And every category in the M1 response data has a parent
+
+  @G42-M1-API-04
+  Scenario: Verify an existing category can be retrieved by ID
+    Given the API is used with an admin token
+    And the M1 main category "m1 Aquatic" exists
+    When the M1 category "m1 Aquatic" is requested by ID
+    Then the status code is 200
+    And the response field "data.name" is "m1 Aquatic"

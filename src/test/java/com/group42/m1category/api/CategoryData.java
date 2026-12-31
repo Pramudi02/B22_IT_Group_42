@@ -6,6 +6,8 @@ import com.group42.common.api.AuthApi;
 import com.group42.common.support.Config;
 import com.group42.common.support.TestContext;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -18,6 +20,7 @@ public class CategoryData {
     private final ApiClient admin;
     private final CategoryApi categories;
     private final List<Integer> createdIds = new ArrayList<>();
+    private final Map<String, Integer> idsByName = new LinkedHashMap<>();
     private boolean loggedIn;
 
     public CategoryData(TestContext context) {
@@ -36,17 +39,20 @@ public class CategoryData {
 
     /** Fails if a category with this name already exists, so no existing record is reused. */
     public void createMainCategory(String name) {
-        for (String existing : namesContaining(name)) {
-            if (existing.equalsIgnoreCase(name)) {
-                throw new IllegalStateException("Precondition not met: category \"" + name
-                        + "\" already exists. Remove it first or use a clean database.");
-            }
+        requireNotExists(name);
+        create(name, null);
+    }
+
+    public void createSubCategory(String name, String parentName) {
+        requireNotExists(name);
+        create(name, categoryId(parentName));
+    }
+
+    public int categoryId(String name) {
+        if (!idsByName.containsKey(name)) {
+            throw new IllegalArgumentException("Category \"" + name + "\" was not created in this scenario");
         }
-        ApiResponse created = categories.create(Map.of("name", name));
-        if (created.status() != 201) {
-            throw new IllegalStateException("Category \"" + name + "\" was not created: " + created.body());
-        }
-        createdIds.add(created.number("data.id"));
+        return idsByName.get(name);
     }
 
     /** Deletes the categories of this scenario, newest first. Other records are never touched. */
@@ -60,9 +66,34 @@ public class CategoryData {
             }
         }
         createdIds.clear();
+        idsByName.clear();
         if (!failures.isEmpty()) {
             throw new IllegalStateException("Test categories were not deleted: " + failures);
         }
+    }
+
+    private void requireNotExists(String name) {
+        for (String existing : namesContaining(name)) {
+            if (existing.equalsIgnoreCase(name)) {
+                throw new IllegalStateException("Precondition not met: category \"" + name
+                        + "\" already exists. Remove it first or use a clean database.");
+            }
+        }
+    }
+
+    private void create(String name, Integer parentId) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("name", name);
+        if (parentId != null) {
+            body.put("parentId", parentId);
+        }
+        ApiResponse created = categories().create(body);
+        if (created.status() != 201) {
+            throw new IllegalStateException("Category \"" + name + "\" was not created: " + created.body());
+        }
+        int id = created.number("data.id");
+        createdIds.add(id);
+        idsByName.put(name, id);
     }
 
     private List<String> namesContaining(String text) {
