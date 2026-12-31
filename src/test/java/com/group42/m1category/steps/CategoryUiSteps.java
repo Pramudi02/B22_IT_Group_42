@@ -23,6 +23,7 @@ public class CategoryUiSteps {
     private final CategoryData data;
     private final CategoryListPage listPage;
     private final CategoryFormPage formPage;
+    private String lastListApiResponse;
 
     public CategoryUiSteps(TestContext context, CategoryData data) {
         this.page = context.page();
@@ -34,6 +35,11 @@ public class CategoryUiSteps {
     @When("the M1 category list page is opened")
     public void openCategoryList() {
         listPage.open();
+    }
+
+    @When("the M1 category list page is opened with query {string}")
+    public void openCategoryListWithQuery(String query) {
+        lastListApiResponse = listPage.openWithQueryAndCaptureApiStatus(query);
     }
 
     @When("{string} is searched on the M1 category list page")
@@ -164,6 +170,22 @@ public class CategoryUiSteps {
                 () -> assertTrue(namesAfterFilter.contains(expectedChild),
                         "Selecting " + parentName + " after Reset should display " + expectedChild
                                 + " (actual rows: " + namesAfterFilter + ", url: " + urlAfterFilter + ")")
+        );
+    }
+
+    @Then("the M1 category list page loads the 4 test categories without an error alert")
+    public void loadsCategoriesWithoutErrorAlert() {
+        List<String> expectedAll = List.of("m1 Indoor", "m1 Garden", "m1 Cactus", "m1 Roses");
+        String alert = listPage.alertText();
+        List<String> names = listPage.categoryNames();
+        String tableBody = listPage.tableBodyText();
+        assertAll(
+                () -> assertEquals("", alert,
+                        "Invalid size should fall back to default without error alert (API: "
+                                + lastListApiResponse + ")"),
+                () -> assertTrue(names.containsAll(expectedAll),
+                        "Expected the 4 categories to be displayed (actual rows: " + names
+                                + ", table: \"" + tableBody + "\", API: " + lastListApiResponse + ")")
         );
     }
 

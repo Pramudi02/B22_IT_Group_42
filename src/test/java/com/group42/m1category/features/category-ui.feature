@@ -151,3 +151,11 @@ Feature: Category Management UI
     Then the M1 category list page shows only "m1 Cactus"
     When Reset is clicked on the M1 category list page
     Then the M1 category list page resets cleanly and parent filter "m1 Garden" shows "m1 Roses"
+
+  @bug @G42-M1-BUG-02
+  Scenario: Invalid size parameter in the category list URL falls back to default page size
+    Given the admin is logged in to the Admin App
+    And the M1 main category "m1 Indoor" exists with sub-category "m1 Cactus"
+    And the M1 main category "m1 Garden" exists with sub-category "m1 Roses"
+    When the M1 category list page is opened with query "size=101"
+    Then the M1 category list page loads the 4 test categories without an error alert
