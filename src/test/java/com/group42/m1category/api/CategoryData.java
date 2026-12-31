@@ -55,6 +55,25 @@ public class CategoryData {
         return idsByName.get(name);
     }
 
+    /** Records an ID created by a request under test so cleanup still deletes it if assertions fail. */
+    public void trackCreated(ApiResponse response) {
+        if (response.status() == 201) {
+            int id = response.number("data.id");
+            createdIds.add(id);
+            idsByName.put(response.text("data.name"), id);
+        }
+    }
+
+    /** Fails if a category with this exact name (case-insensitive) already exists. */
+    public void requireNotExists(String name) {
+        for (String existing : namesContaining(name)) {
+            if (existing.equalsIgnoreCase(name)) {
+                throw new IllegalStateException("Precondition not met: category \"" + name
+                        + "\" already exists. Remove it first or use a clean database.");
+            }
+        }
+    }
+
     /** Deletes the categories of this scenario, newest first. Other records are never touched. */
     public void cleanUp() {
         List<String> failures = new ArrayList<>();
@@ -69,15 +88,6 @@ public class CategoryData {
         idsByName.clear();
         if (!failures.isEmpty()) {
             throw new IllegalStateException("Test categories were not deleted: " + failures);
-        }
-    }
-
-    private void requireNotExists(String name) {
-        for (String existing : namesContaining(name)) {
-            if (existing.equalsIgnoreCase(name)) {
-                throw new IllegalStateException("Precondition not met: category \"" + name
-                        + "\" already exists. Remove it first or use a clean database.");
-            }
         }
     }
 

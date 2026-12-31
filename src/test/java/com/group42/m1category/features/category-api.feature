@@ -37,3 +37,22 @@ Feature: Category Management API
     When the M1 category "m1 Aquatic" is requested by ID
     Then the status code is 200
     And the response field "data.name" is "m1 Aquatic"
+
+  @G42-M1-API-05
+  Scenario: Verify main category creation with a null parent ID
+    Given the API is used with an admin token
+    And the M1 category "m1 Blooms" does not exist
+    When the M1 category "m1 Blooms" is created with a null parent ID
+    Then the status code is 201
+    And the response field "data.name" is "m1 Blooms"
+    And the response field "data.parentId" is "null"
+
+  @G42-M1-API-06
+  Scenario: Verify sub-category creation with a valid parent ID
+    Given the API is used with an admin token
+    And the M1 main category "m1 Indoor" exists
+    And the M1 category "m1 Cacti" does not exist
+    When the M1 category "m1 Cacti" is created under parent "m1 Indoor"
+    Then the status code is 201
+    And the response field "data.name" is "m1 Cacti"
+    And the M1 category response parentId matches "m1 Indoor"

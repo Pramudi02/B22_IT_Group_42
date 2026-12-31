@@ -11,6 +11,7 @@ import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -47,6 +48,11 @@ public class CategoryApiSteps {
         data.createSubCategory(subName, mainName);
     }
 
+    @Given("the M1 category {string} does not exist")
+    public void categoryDoesNotExist(String name) {
+        data.requireNotExists(name);
+    }
+
     @When("the category list is searched for {string}")
     public void searchCategoryList(String text) {
         categories.list(Map.of("search", text));
@@ -65,6 +71,16 @@ public class CategoryApiSteps {
     @When("the M1 category {string} is requested by ID")
     public void requestCategoryById(String name) {
         categories.get(data.categoryId(name));
+    }
+
+    @When("the M1 category {string} is created with a null parent ID")
+    public void createCategoryWithNullParent(String name) {
+        data.trackCreated(categories.create(categoryBody(name, null)));
+    }
+
+    @When("the M1 category {string} is created under parent {string}")
+    public void createCategoryUnderParent(String name, String parentName) {
+        data.trackCreated(categories.create(categoryBody(name, data.categoryId(parentName))));
     }
 
     @Then("the category list contains only {string}")
@@ -89,6 +105,18 @@ public class CategoryApiSteps {
         List<String> parentIds = context.api().lastResponse().texts("data", "parentId");
         assertFalse(parentIds.isEmpty(), "Expected at least one sub-category");
         assertTrue(parentIds.stream().noneMatch("null"::equals), "Parent IDs: " + parentIds);
+    }
+
+    @Then("the M1 category response parentId matches {string}")
+    public void responseParentIdMatches(String parentName) {
+        assertEquals(data.categoryId(parentName), context.api().lastResponse().number("data.parentId"));
+    }
+
+    private Map<String, Object> categoryBody(String name, Integer parentId) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", name);
+        body.put("parentId", parentId);
+        return body;
     }
 
     /** Runs before the shared hook closes the Playwright context (higher order runs first). */
