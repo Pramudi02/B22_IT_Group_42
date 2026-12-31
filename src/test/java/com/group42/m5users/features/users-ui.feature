@@ -51,3 +51,17 @@ Feature: Users page
     When the users page is searched in capital letters for "m5find05@test" without the "m5"
     Then the user list on the page shows only:
       | m5_mail05 |
+
+  @G42-M5-UI-06
+  Scenario: The Inactive status filter lists only Inactive users
+    Given the M5 clients are registered:
+      | username   | full name       | email              |
+      | m5_inact06 | M5 Inactive Six | m5inact06@test.com |
+      | m5_act06   | M5 Active Six   | m5act06@test.com   |
+    And the M5 client "m5_inact06" is deactivated
+    And the admin is logged in to the Admin App
+    And the users page is opened from the address bar
+    When the users page status filter is changed to "Inactive"
+    Then the user list on the page includes "m5_inact06"
+    And the user list on the page does not include "m5_act06"
+    And the user list on the page has a grey "Inactive" badge in every row

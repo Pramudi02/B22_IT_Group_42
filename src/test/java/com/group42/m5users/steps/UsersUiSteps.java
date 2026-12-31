@@ -13,6 +13,7 @@ import io.cucumber.java.en.When;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -51,6 +52,27 @@ public class UsersUiSteps {
     @When("the users page is searched in capital letters for {string} without the {string}")
     public void searchInCapitals(String text, String prefix) {
         users.search(clients.realName(text).substring(prefix.length()).toUpperCase());
+    }
+
+    @When("the users page status filter is changed to {string}")
+    public void chooseStatus(String option) {
+        users.chooseStatus(option);
+    }
+
+    @Then("the user list on the page includes {string}")
+    public void includes(String username) {
+        Check.eventually(page, true, () -> users.usernames().contains(clients.realName(username)));
+    }
+
+    @Then("the user list on the page does not include {string}")
+    public void doesNotInclude(String username) {
+        Check.eventually(page, false, () -> users.usernames().contains(clients.realName(username)));
+    }
+
+    @Then("the user list on the page has a {word} {string} badge in every row")
+    public void badgeInEveryRow(String colour, String status) {
+        List<String> expected = Collections.nCopies(users.usernames().size(), status);
+        Check.eventually(page, expected, () -> users.statusesWithClass(BADGE_CLASSES.get(colour)));
     }
 
     @Then("the user list on the page shows only:")

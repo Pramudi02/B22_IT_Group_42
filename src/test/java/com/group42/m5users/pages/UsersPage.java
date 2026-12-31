@@ -3,6 +3,7 @@ package com.group42.m5users.pages;
 import com.group42.common.pages.BasePage;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.SelectOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,6 +20,10 @@ public class UsersPage extends BasePage {
     public void search(String text) {
         byTestId("user-search").fill(text);
         byTestId("user-search-button").click();
+    }
+
+    public void chooseStatus(String option) {
+        byTestId("user-status-filter").selectOption(new SelectOption().setLabel(option));
     }
 
     public boolean listShown() {
@@ -67,6 +72,11 @@ public class UsersPage extends BasePage {
     /** CSS classes of the status badge. They give its colour. */
     public String statusClasses(String username) {
         return badge(username).getAttribute("class");
+    }
+
+    /** Texts of all status badges that have this CSS class. */
+    public List<String> statusesWithClass(String cssClass) {
+        return byTestId("users-table").locator(".user-status .badge." + cssClass).allInnerTexts();
     }
 
     /** Texts of all buttons and links in the row. */
