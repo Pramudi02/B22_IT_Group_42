@@ -92,12 +92,49 @@ public class UsersPage extends BasePage {
         return byTestId("list-summary").innerText();
     }
 
+    public void clickDeactivate(String username) {
+        row(username).locator(".btn-deactivate").click();
+    }
+
+    public void clickActivate(String username) {
+        row(username).locator(".btn-activate").click();
+    }
+
+    public boolean dialogShown() {
+        return dialog().isVisible();
+    }
+
+    public String dialogTitle() {
+        return dialog().locator(".modal-title").innerText();
+    }
+
+    public String dialogMessage() {
+        return byTestId("confirm-message").innerText();
+    }
+
+    /** Texts of the buttons at the bottom of the dialog. */
+    public List<String> dialogButtons() {
+        return dialog().locator(".modal-footer button").allInnerTexts();
+    }
+
+    public void cancelDialog() {
+        byTestId("confirm-cancel").click();
+    }
+
+    public void confirmDialog() {
+        byTestId("confirm-ok").click();
+    }
+
     private boolean hasNextPage() {
         return nextButton().count() > 0 && nextButton().isEnabled();
     }
 
     private Locator nextButton() {
         return byTestId("pagination").getByLabel("Next page");
+    }
+
+    private Locator dialog() {
+        return byTestId("confirm-dialog");
     }
 
     private Locator badge(String username) {
