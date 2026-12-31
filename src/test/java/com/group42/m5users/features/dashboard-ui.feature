@@ -25,3 +25,22 @@ Feature: Dashboard page
     Then the dashboard counts changed by:
       | Total plants | 3 |
       | Low stock    | 2 |
+
+  @G42-M5-UI-14
+  Scenario: Sales total and revenue include Admin sales and Client purchases
+    Given the admin is logged in to the Admin App
+    And the dashboard is opened and its values are kept
+    And these plants exist:
+      | name          | price | stock |
+      | m5 Dash Plant | 12.50 | 10    |
+    And the M5 clients are registered:
+      | username    | full name          | email               |
+      | m5_client14 | M5 Client Fourteen | m5client14@test.com |
+    And the M5 admin sells 2 of "m5 Dash Plant"
+    And the M5 client "m5_client14" buys 1 of "m5 Dash Plant"
+    When the dashboard is opened again
+    Then the dashboard counts changed by:
+      | Total sales | 2 |
+    And the dashboard total revenue changed by "37.50"
+    When the dashboard check opens the Sales list with the customer type "All"
+    Then the dashboard count "Total sales" equals the total in the Sales list summary

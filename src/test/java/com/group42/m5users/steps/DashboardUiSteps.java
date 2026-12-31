@@ -2,38 +2,91 @@ package com.group42.m5users.steps;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.group42.common.support.Check;
 import com.group42.common.support.TestContext;
+import com.group42.common.support.TestData;
+import com.group42.m5users.api.M5Clients;
+import com.group42.m5users.api.SalesSetupApi;
 import com.group42.m5users.pages.DashboardPage;
+import com.group42.m5users.pages.SalesListPage;
+import com.microsoft.playwright.Page;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.math.BigDecimal;
 import java.util.Map;
 
 public class DashboardUiSteps {
 
+    private final TestData data;
+    private final M5Clients clients;
+    private final Page page;
     private final DashboardPage dashboard;
+    private final SalesListPage sales;
     private Map<String, Integer> countsBefore;
+    private Map<String, Integer> countsNow;
+    private BigDecimal revenueBefore;
+    private BigDecimal revenueNow;
 
-    public DashboardUiSteps(TestContext context) {
-        this.dashboard = new DashboardPage(context.page());
+    public DashboardUiSteps(TestContext context, TestData data, M5Clients clients) {
+        this.data = data;
+        this.clients = clients;
+        this.page = context.page();
+        this.dashboard = new DashboardPage(page);
+        this.sales = new SalesListPage(page);
     }
 
     @Given("the dashboard is opened and its values are kept")
     public void keepValues() {
         dashboard.open();
         countsBefore = counts();
+        revenueBefore = dashboard.totalRevenue();
+    }
+
+    @Given("the M5 admin sells {int} of {string}")
+    public void sell(int quantity, String plant) {
+        assertEquals(201, new SalesSetupApi(clients.adminClient()).sell(data.plantId(plant), quantity).status());
+    }
+
+    @Given("the M5 client {string} buys {int} of {string}")
+    public void buy(String username, int quantity, String plant) {
+        assertEquals(201, new SalesSetupApi(clients.clientOf(username)).buy(data.plantId(plant), quantity).status());
     }
 
     @When("the dashboard is opened again")
     public void open() {
         dashboard.open();
+        countsNow = counts();
+        revenueNow = dashboard.totalRevenue();
+    }
+
+    @When("the dashboard check opens the Sales list with the customer type {string}")
+    public void openSales(String customerType) {
+        sales.open();
+        sales.chooseCustomerType(customerType);
     }
 
     @Then("the dashboard counts changed by:")
     public void countsChangedBy(Map<String, Integer> changes) {
-        Map<String, Integer> countsNow = counts();
         changes.forEach((name, change) ->
                 assertEquals(countsBefore.get(name) + change, countsNow.get(name), name));
+    }
+
+    /** Also checks the two decimal places, because BigDecimal compares them too. */
+    @Then("the dashboard total revenue changed by {string}")
+    public void revenueChangedBy(String change) {
+        assertEquals(revenueBefore.add(new BigDecimal(change)), revenueNow);
+    }
+
+    @Then("the dashboard count {string} equals the total in the Sales list summary")
+    public void equalsSalesTotal(String name) {
+        Check.eventually(page, countsNow.get(name), () -> totalIn(sales.summary()));
+    }
+
+    /** "Showing 1–10 of 23 sales" gives 23, and an empty summary gives 0. */
+    private int totalIn(String summary) {
+        return summary.isEmpty() ? 0
+                : Integer.parseInt(summary.replaceAll(".* of ([\\d,]+) .*", "$1").replace(",", ""));
     }
 
     private Map<String, Integer> counts() {

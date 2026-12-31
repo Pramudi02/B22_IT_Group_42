@@ -60,6 +60,14 @@ public class M5Clients {
         return adminLogin().number("data.user.id");
     }
 
+    public ApiClient adminClient() {
+        return clientWith(adminLogin().text("data.token"));
+    }
+
+    public ApiClient clientOf(String username) {
+        return clientWith(tokenOf(username));
+    }
+
     public String tokenOf(String username) {
         return expect(200, new AuthApi(context.newApiClient())
                 .clientLogin(realName(username), Config.get("client.password"))).text("data.token");
@@ -70,11 +78,15 @@ public class M5Clients {
         return context.api().get("/api/client/purchases");
     }
 
+    private ApiClient clientWith(String token) {
+        ApiClient client = context.newApiClient();
+        client.useToken(token);
+        return client;
+    }
+
     private UsersApi users() {
         if (users == null) {
-            ApiClient admin = context.newApiClient();
-            admin.useToken(adminLogin().text("data.token"));
-            users = new UsersApi(admin);
+            users = new UsersApi(adminClient());
         }
         return users;
     }
