@@ -3,6 +3,7 @@ package com.group42.m1category.pages;
 import com.group42.common.pages.BasePage;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.SelectOption;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -16,6 +17,19 @@ public class CategoryListPage extends BasePage {
     public void open() {
         page.navigate("/admin/categories");
         waitForListLoaded();
+    }
+
+    /** Opens /admin/categories with query parameters and captures the list API response. */
+    public String openWithQueryAndCaptureApiStatus(String query) {
+        Response apiResponse = page.waitForResponse(
+                response -> response.url().contains("/api/admin/categories?"),
+                () -> page.navigate("/admin/categories?" + query));
+        waitForListLoaded();
+        return apiResponse.status() + " " + apiResponse.text();
+    }
+
+    public String tableBodyText() {
+        return byTestId("categories-table").locator("tbody").innerText().trim();
     }
 
     public void search(String text) {
