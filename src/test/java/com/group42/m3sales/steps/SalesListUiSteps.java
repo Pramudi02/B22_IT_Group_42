@@ -92,6 +92,11 @@ public class SalesListUiSteps {
         Check.eventually(page, true, () -> salesPage.plantNames().contains(data.plantName(plant)));
     }
 
+    @Then("the Sales page lists {int} sales")
+    public void listsCount(int expected) {
+        Check.eventually(page, expected, () -> salesPage.plantNames().size());
+    }
+
     @Then("the Sold to error on the Sales page is {string}")
     public void soldToError(String expected) {
         Check.eventually(page, expected, salesPage::soldToError);

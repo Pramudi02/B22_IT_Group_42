@@ -113,3 +113,13 @@ Feature: Sales page
     When the Sales page is opened with "soldFrom=2026-02-30" in the address
     Then the Sales page lists a sale of "m3 List Fern"
     And the Sales page shows the message ""
+
+  @bug @G42-M3-BUG-03
+  Scenario: A page size above the limit falls back to 10
+    Given these plants exist:
+      | name         | price | stock |
+      | m3 List Fern | 10.00 | 20    |
+    And the admin has made 11 sales of "m3 List Fern"
+    When the Sales page is opened with "size=101" in the address
+    Then the Sales page lists 10 sales
+    And the Sales page shows the message ""
