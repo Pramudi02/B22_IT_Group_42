@@ -38,3 +38,26 @@ Feature: Category Management UI
     When the M1 category list page is opened
     And "Orchids" is searched on the M1 category list page
     Then the M1 category list page shows the empty message "No category found"
+
+  @G42-M1-UI-05
+  Scenario: Verify main category creation without a parent
+    Given the admin is logged in to the Admin App
+    And the M1 category "m1 Outdoor" does not exist
+    When the M1 add category page is opened
+    And the M1 category form is submitted with name "m1 Outdoor" and no parent
+    Then the page address is "/admin/categories"
+    And the M1 category page alert is "Category created successfully"
+    When "m1 Outdoor" is searched on the M1 category list page
+    Then the M1 category list page shows "m1 Outdoor" with parent "—"
+
+  @G42-M1-UI-06
+  Scenario: Verify sub-category creation with a valid parent
+    Given the admin is logged in to the Admin App
+    And the M1 main category "m1 Indoor" exists
+    And the M1 category "m1 Moss" does not exist
+    When the M1 add category page is opened
+    And the M1 category form is submitted with name "m1 Moss" and parent "m1 Indoor"
+    Then the page address is "/admin/categories"
+    And the M1 category page alert is "Category created successfully"
+    When the M1 category list page is filtered by parent "m1 Indoor"
+    Then the M1 category list page shows "m1 Moss" with parent "m1 Indoor"

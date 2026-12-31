@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.group42.common.support.Check;
 import com.group42.common.support.TestContext;
 import com.group42.m1category.api.CategoryData;
+import com.group42.m1category.pages.CategoryFormPage;
 import com.group42.m1category.pages.CategoryListPage;
 import com.microsoft.playwright.Page;
 import io.cucumber.java.After;
@@ -17,11 +18,13 @@ public class CategoryUiSteps {
     private final Page page;
     private final CategoryData data;
     private final CategoryListPage listPage;
+    private final CategoryFormPage formPage;
 
     public CategoryUiSteps(TestContext context, CategoryData data) {
         this.page = context.page();
         this.data = data;
         this.listPage = new CategoryListPage(page);
+        this.formPage = new CategoryFormPage(page);
     }
 
     @When("the M1 category list page is opened")
@@ -42,6 +45,27 @@ public class CategoryUiSteps {
     @When("the M1 category list page is sorted by Name descending")
     public void sortByNameDescending() {
         listPage.sortByNameDescending();
+    }
+
+    @When("the M1 add category page is opened")
+    public void openAddCategory() {
+        formPage.openAdd();
+    }
+
+    @When("the M1 category form is submitted with name {string} and no parent")
+    public void submitFormWithNoParent(String name) {
+        data.trackIfCreatedByBrowser(name);
+        formPage.enterName(name);
+        formPage.selectNoParent();
+        formPage.save();
+    }
+
+    @When("the M1 category form is submitted with name {string} and parent {string}")
+    public void submitFormWithParent(String name, String parentName) {
+        data.trackIfCreatedByBrowser(name);
+        formPage.enterName(name);
+        formPage.selectParent(parentName);
+        formPage.save();
     }
 
     @Then("the M1 category list page shows only {string}")
@@ -78,6 +102,17 @@ public class CategoryUiSteps {
     @Then("the M1 category list page shows the empty message {string}")
     public void showsEmptyMessage(String expected) {
         Check.eventually(page, expected, listPage::emptyMessage);
+    }
+
+    @Then("the M1 category page alert is {string}")
+    public void pageAlertIs(String expected) {
+        Check.eventually(page, expected, listPage::alertText);
+    }
+
+    @Then("the M1 category list page shows {string} with parent {string}")
+    public void showsCategoryWithParent(String name, String expectedParent) {
+        Check.eventually(page, true, () -> listPage.categoryNames().contains(name));
+        Check.eventually(page, expectedParent, () -> listPage.parentOf(name));
     }
 
     /** Runs before the shared hook closes the Playwright context (higher order runs first). */

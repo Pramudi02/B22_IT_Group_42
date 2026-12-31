@@ -21,6 +21,7 @@ public class CategoryData {
     private final CategoryApi categories;
     private final List<Integer> createdIds = new ArrayList<>();
     private final Map<String, Integer> idsByName = new LinkedHashMap<>();
+    private final List<String> browserCreatedNames = new ArrayList<>();
     private boolean loggedIn;
 
     public CategoryData(TestContext context) {
@@ -78,8 +79,22 @@ public class CategoryData {
         return categories().get(categoryId(name)).status() == 200;
     }
 
+    /** Records a name that did not exist before a browser action so cleanup removes it if created. */
+    public void trackIfCreatedByBrowser(String name) {
+        if (name == null || name.isBlank()) {
+            return;
+        }
+        for (String existing : namesContaining(name)) {
+            if (existing.equalsIgnoreCase(name)) {
+                return;
+            }
+        }
+        browserCreatedNames.add(name);
+    }
+
     /** Deletes the categories of this scenario, newest first. Other records are never touched. */
     public void cleanUp() {
+        resolveBrowserCreatedIds();
         List<String> failures = new ArrayList<>();
         for (int i = createdIds.size() - 1; i >= 0; i--) {
             int id = createdIds.get(i);
@@ -90,8 +105,28 @@ public class CategoryData {
         }
         createdIds.clear();
         idsByName.clear();
+        browserCreatedNames.clear();
         if (!failures.isEmpty()) {
             throw new IllegalStateException("Test categories were not deleted: " + failures);
+        }
+    }
+
+    private void resolveBrowserCreatedIds() {
+        for (String name : browserCreatedNames) {
+            ApiResponse found = categories().list(Map.of("search", name, "size", "100"));
+            if (found.status() != 200) {
+                continue;
+            }
+            List<String> names = found.texts("data.content", "name");
+            List<String> ids = found.texts("data.content", "id");
+            for (int i = 0; i < names.size(); i++) {
+                if (names.get(i).equalsIgnoreCase(name)) {
+                    int id = Integer.parseInt(ids.get(i));
+                    if (!createdIds.contains(id)) {
+                        createdIds.add(id);
+                    }
+                }
+            }
         }
     }
 
