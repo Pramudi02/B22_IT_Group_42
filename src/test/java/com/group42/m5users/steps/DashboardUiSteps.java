@@ -9,6 +9,7 @@ import com.group42.m5users.api.M5Clients;
 import com.group42.m5users.api.SalesSetupApi;
 import com.group42.m5users.pages.DashboardPage;
 import com.group42.m5users.pages.SalesListPage;
+import com.group42.m5users.pages.UsersPage;
 import com.microsoft.playwright.Page;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -23,6 +24,7 @@ public class DashboardUiSteps {
     private final Page page;
     private final DashboardPage dashboard;
     private final SalesListPage sales;
+    private final UsersPage users;
     private Map<String, Integer> countsBefore;
     private Map<String, Integer> countsNow;
     private BigDecimal revenueBefore;
@@ -34,6 +36,7 @@ public class DashboardUiSteps {
         this.page = context.page();
         this.dashboard = new DashboardPage(page);
         this.sales = new SalesListPage(page);
+        this.users = new UsersPage(page);
     }
 
     @Given("the dashboard is opened and its values are kept")
@@ -81,6 +84,11 @@ public class DashboardUiSteps {
     @Then("the dashboard count {string} equals the total in the Sales list summary")
     public void equalsSalesTotal(String name) {
         Check.eventually(page, countsNow.get(name), () -> totalIn(sales.summary()));
+    }
+
+    @Then("the dashboard count {string} equals the total in the user list summary")
+    public void equalsUserTotal(String name) {
+        Check.eventually(page, countsNow.get(name), () -> totalIn(users.summary()));
     }
 
     /** "Showing 1–10 of 23 sales" gives 23, and an empty summary gives 0. */

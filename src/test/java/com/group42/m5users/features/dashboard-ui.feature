@@ -44,3 +44,20 @@ Feature: Dashboard page
     And the dashboard total revenue changed by "37.50"
     When the dashboard check opens the Sales list with the customer type "All"
     Then the dashboard count "Total sales" equals the total in the Sales list summary
+
+  @G42-M5-UI-15
+  Scenario: Client Users counts follow a deactivation
+    Given the M5 clients are registered:
+      | username    | full name         | email               |
+      | m5_client15 | M5 Client Fifteen | m5client15@test.com |
+    And the admin is logged in to the Admin App
+    And the dashboard is opened and its values are kept
+    And the M5 client "m5_client15" is deactivated
+    When the dashboard is opened again
+    Then the dashboard counts changed by:
+      | Total users    | 0  |
+      | Active users   | -1 |
+      | Inactive users | 1  |
+    When the users page is opened from the address bar
+    And the users page status filter is changed to "All"
+    Then the dashboard count "Total users" equals the total in the user list summary
