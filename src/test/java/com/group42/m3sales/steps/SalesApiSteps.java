@@ -17,4 +17,9 @@ public class SalesApiSteps {
     public void requestList() {
         sales.sales(Map.of());
     }
+
+    @When("the sales API list is requested with {string} set to {string}")
+    public void requestListWith(String parameter, String value) {
+        sales.sales(Map.of(parameter, value));
+    }
 }
