@@ -123,3 +123,20 @@ Feature: Users page
     Then the users page shows the alert "User activated successfully."
     And the users page shows no dialog
     And the user list row of "m5_client10" has a green "Active" badge
+
+  @G42-M5-UI-11
+  Scenario: An open Client session ends after the deactivation
+    Given the M5 clients are registered:
+      | username    | full name        | email               |
+      | m5_client11 | M5 Client Eleven | m5client11@test.com |
+    And the M5 client "m5_client11" is logged in to the Client App in a second browser context
+    And the M5 client page My Purchases is open
+    And the admin is logged in to the Admin App
+    And the users page is opened from the address bar
+    And the users page is searched for "m5_client11"
+    When the user list button Deactivate of "m5_client11" is clicked
+    And the users page dialog button Deactivate is clicked
+    Then the users page shows the alert "User deactivated successfully."
+    When the M5 client page is reloaded
+    Then the M5 client page has the address "/client/login"
+    And the M5 client page shows the message "Your account is inactive. Please contact support."
