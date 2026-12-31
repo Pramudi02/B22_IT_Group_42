@@ -113,3 +113,17 @@ Feature: Category Management API
     Then the status code is 409
     And the response message is "Category cannot be deleted because it has 1 sub-category."
     And the M1 category "m1 Outdoor" still exists
+
+  @G42-M1-API-14
+  Scenario: Verify category list access without a token is rejected
+    Given the API is used without a token
+    When the M1 category list is requested
+    Then the status code is 401
+    And the response message is "Authentication required"
+
+  @G42-M1-API-15
+  Scenario: Verify category list access with a Client token is rejected
+    Given the API is used with a client token
+    When the M1 category list is requested
+    Then the status code is 403
+    And the response message is "You do not have permission to access this resource"

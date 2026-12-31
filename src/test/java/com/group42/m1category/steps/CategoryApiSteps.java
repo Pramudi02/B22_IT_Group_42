@@ -58,6 +58,11 @@ public class CategoryApiSteps {
         categories.list(Map.of("search", text));
     }
 
+    @When("the M1 category list is requested")
+    public void requestCategoryList() {
+        categories.list(Map.of());
+    }
+
     @When("the M1 main category list is requested")
     public void requestMainCategories() {
         categories.mainCategories();
