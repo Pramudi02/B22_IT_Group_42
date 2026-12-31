@@ -51,6 +51,11 @@ public class DashboardPage extends BasePage {
         return count("dashboard-inactive-users");
     }
 
+    /** Link at the bottom of the Client Users card. */
+    public void clickViewUsers() {
+        byTestId("dashboard-link-users").click();
+    }
+
     private int count(String testId) {
         return Integer.parseInt(value(testId));
     }
