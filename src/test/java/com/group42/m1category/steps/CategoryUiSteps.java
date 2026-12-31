@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.group42.common.api.ApiResponse;
 import com.group42.common.support.Check;
 import com.group42.common.support.TestContext;
 import com.group42.m1category.api.CategoryData;
 import com.group42.m1category.pages.CategoryFormPage;
 import com.group42.m1category.pages.CategoryListPage;
+import com.microsoft.playwright.APIResponse;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Route;
 import com.microsoft.playwright.options.ViewportSize;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Then;
@@ -34,6 +37,7 @@ public class CategoryUiSteps {
         this.data = data;
         this.listPage = new CategoryListPage(page);
         this.formPage = new CategoryFormPage(page);
+        trackBrowserCreatedCategories();
     }
 
     @When("the M1 category list page is opened")
@@ -73,7 +77,6 @@ public class CategoryUiSteps {
 
     @When("the M1 category form is submitted with name {string} and no parent")
     public void submitFormWithNoParent(String name) {
-        data.trackIfCreatedByBrowser(name);
         formPage.enterName(name);
         formPage.selectNoParent();
         formPage.save();
@@ -81,7 +84,6 @@ public class CategoryUiSteps {
 
     @When("the M1 category form is submitted with name {string} and parent {string}")
     public void submitFormWithParent(String name, String parentName) {
-        data.trackIfCreatedByBrowser(name);
         formPage.enterName(name);
         formPage.selectParent(parentName);
         formPage.save();
@@ -89,7 +91,6 @@ public class CategoryUiSteps {
 
     @When("the M1 category form is cancelled after entering name {string} and no parent")
     public void cancelFormWithNoParent(String name) {
-        data.trackIfCreatedByBrowser(name);
         formPage.enterName(name);
         formPage.selectNoParent();
         formPage.cancel();
@@ -257,5 +258,19 @@ public class CategoryUiSteps {
     @After(value = "@m1 and @ui", order = 20000)
     public void deleteCreatedCategories() {
         data.cleanUp();
+    }
+
+    private void trackBrowserCreatedCategories() {
+        page.route("**/api/admin/categories", route -> {
+            if ("POST".equals(route.request().method())) {
+                APIResponse apiResponse = route.fetch();
+                if (apiResponse.status() == 201) {
+                    data.trackCreated(new ApiResponse(apiResponse.status(), apiResponse.text()));
+                }
+                route.fulfill(new Route.FulfillOptions().setResponse(apiResponse));
+            } else {
+                route.resume();
+            }
+        });
     }
 }
