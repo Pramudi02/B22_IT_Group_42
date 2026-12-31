@@ -55,6 +55,10 @@ public class CategoryListPage extends BasePage {
         return byTestId("categories-table").locator("tbody tr .category-name").allInnerTexts();
     }
 
+    public List<String> parentNames() {
+        return byTestId("categories-table").locator("tbody tr .category-parent").allInnerTexts();
+    }
+
     public String parentOf(String categoryName) {
         return row(categoryName).locator(".category-parent").innerText().trim();
     }
@@ -68,7 +72,8 @@ public class CategoryListPage extends BasePage {
     }
 
     private Locator row(String categoryName) {
-        Pattern exact = Pattern.compile("^" + Pattern.quote(categoryName) + "$");
+        String escaped = categoryName.replaceAll("[.*+?^${}()|\\[\\]\\\\]", "\\\\$0");
+        Pattern exact = Pattern.compile("^" + escaped + "$");
         return byTestId("categories-table").locator("tbody tr")
                 .filter(new Locator.FilterOptions().setHas(
                         page.locator(".category-name", new Page.LocatorOptions().setHasText(exact))));
