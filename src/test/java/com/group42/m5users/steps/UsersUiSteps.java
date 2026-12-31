@@ -5,19 +5,30 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.group42.common.support.Check;
 import com.group42.common.support.TestContext;
+import com.group42.m5users.api.M5Clients;
 import com.group42.m5users.pages.UsersPage;
 import com.microsoft.playwright.Page;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 public class UsersUiSteps {
 
+    private static final Map<String, String> BADGE_CLASSES =
+            Map.of("green", "text-bg-success", "grey", "text-bg-secondary");
+
+    private final M5Clients clients;
     private final Page page;
     private final UsersPage users;
     private List<String> allUsernames;
 
-    public UsersUiSteps(TestContext context) {
+    public UsersUiSteps(TestContext context, M5Clients clients) {
+        this.clients = clients;
         this.page = context.page();
         this.users = new UsersPage(page);
     }
@@ -30,6 +41,38 @@ public class UsersUiSteps {
     @When("the user list pages are all read with the Next button")
     public void readAllPages() {
         allUsernames = users.usernamesOnAllPages();
+    }
+
+    @When("the users page is searched for {string}")
+    public void search(String text) {
+        users.search(clients.realName(text));
+    }
+
+    @Then("the user list row of {string} has the full name {string} and the email {string}")
+    public void rowDetails(String username, String fullName, String email) {
+        String user = clients.realName(username);
+        Check.eventually(page, fullName, () -> users.fullName(user));
+        Check.eventually(page, clients.realName(email), () -> users.email(user));
+    }
+
+    @Then("the user list row of {string} has today's Sri Lanka date as the registered date")
+    public void rowDate(String username) {
+        String today = LocalDate.now(ZoneId.of("Asia/Colombo"))
+                .format(DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH));
+        Check.eventually(page, today, () -> users.registeredDate(clients.realName(username)));
+    }
+
+    @Then("the user list row of {string} has a {word} {string} badge")
+    public void rowBadge(String username, String colour, String status) {
+        String user = clients.realName(username);
+        Check.eventually(page, status, () -> users.status(user));
+        String classes = users.statusClasses(user);
+        assertTrue(classes.contains(BADGE_CLASSES.get(colour)), "The badge is not " + colour + ": " + classes);
+    }
+
+    @Then("the user list row of {string} has only the action {string}")
+    public void rowAction(String username, String action) {
+        Check.eventually(page, List.of(action), () -> users.actions(clients.realName(username)));
     }
 
     @Then("the user list pages include {string}")
