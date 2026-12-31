@@ -16,6 +16,11 @@ public class SalesListPage extends BasePage {
         afterReload(() -> page.navigate("/admin/sales"));
     }
 
+    /** Opens the page with values in the address, e.g. "size=101". */
+    public void openWith(String query) {
+        page.navigate("/admin/sales?" + query);
+    }
+
     public void search(String text) {
         byTestId("sale-search").fill(text);
         afterReload(() -> byTestId("sale-search-button").click());

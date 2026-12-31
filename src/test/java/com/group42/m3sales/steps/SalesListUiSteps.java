@@ -39,6 +39,11 @@ public class SalesListUiSteps {
         salesPage.open();
     }
 
+    @When("the Sales page is opened with {string} in the address")
+    public void openWith(String query) {
+        salesPage.openWith(query);
+    }
+
     @When("{string} is searched on the Sales page")
     public void search(String text) {
         salesPage.search(data.plantName(text));
