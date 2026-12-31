@@ -32,6 +32,10 @@ public class CategoryListPage extends BasePage {
         return byTestId("categories-table").locator("tbody").innerText().trim();
     }
 
+    public String topBarBrandText() {
+        return page.locator("header.admin-topbar .navbar-brand").innerText().trim();
+    }
+
     public void search(String text) {
         byTestId("category-search").fill(text);
         byTestId("category-search-button").click();

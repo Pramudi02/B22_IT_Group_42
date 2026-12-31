@@ -16,6 +16,15 @@ public class CategoryFormPage extends BasePage {
         waitForForm();
     }
 
+    public void openEdit(int categoryId) {
+        page.navigate("/admin/categories/edit/" + categoryId);
+        waitForForm();
+    }
+
+    public String topBarBrandText() {
+        return page.locator("header.admin-topbar .navbar-brand").innerText().trim();
+    }
+
     public void waitForForm() {
         byTestId("category-form").waitFor();
     }
