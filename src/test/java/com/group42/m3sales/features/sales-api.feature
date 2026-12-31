@@ -57,6 +57,26 @@ Feature: Sales API
     Then the status code is 200
     And the plants in stock include "m3 Stock Fern" but not "m3 Zero Fern"
 
+  @G42-M3-API-06
+  Scenario: The total price is the unit price times the quantity
+    Given these plants exist:
+      | name          | price | stock |
+      | m3 Order Fern | 12.50 | 8     |
+    And the API is used with an admin token
+    When 2 of "m3 Order Fern" are sold through the sales API
+    Then the status code is 201
+    And the total price of the sale in the sales API is 25.00
+
+  @G42-M3-API-07
+  Scenario: A sale reduces the stock
+    Given these plants exist:
+      | name         | price | stock |
+      | m3 Down Fern | 5.00  | 10    |
+    And the API is used with an admin token
+    When 3 of "m3 Down Fern" are sold through the sales API
+    Then the status code is 201
+    And the stock of "m3 Down Fern" is 7
+
   Scenario Outline: Reading the sales list <access> is refused
     Given the API is used <access>
     When the sales API list is requested

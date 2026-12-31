@@ -9,6 +9,7 @@ import com.group42.common.support.TestData;
 import com.group42.m3sales.api.SalesApi;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -49,6 +50,11 @@ public class SalesApiSteps {
         sales.inStockPlants();
     }
 
+    @When("{int} of {string} is/are sold through the sales API")
+    public void sell(int quantity, String plant) {
+        sales.sell(data.plantId(plant), quantity);
+    }
+
     @Then("the sales API list contains a sale of {string}")
     public void containsSale(String plant) {
         assertTrue(listed("plantName").contains(data.plantName(plant)));
@@ -69,6 +75,12 @@ public class SalesApiSteps {
         List<String> names = context.api().lastResponse().texts("data", "name");
         assertTrue(names.contains(data.plantName(included)));
         assertFalse(names.contains(data.plantName(excluded)));
+    }
+
+    @Then("the total price of the sale in the sales API is {bigdecimal}")
+    public void totalPrice(BigDecimal expected) {
+        BigDecimal actual = new BigDecimal(context.api().lastResponse().text("data.totalPrice"));
+        assertEquals(0, expected.compareTo(actual), "Total price was " + actual);
     }
 
     private List<String> listed(String field) {
