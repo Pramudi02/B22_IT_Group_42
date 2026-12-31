@@ -65,3 +65,12 @@ Feature: Users page
     Then the user list on the page includes "m5_inact06"
     And the user list on the page does not include "m5_act06"
     And the user list on the page has a grey "Inactive" badge in every row
+
+  @G42-M5-UI-07
+  Scenario: A search without a match shows "No users found"
+    Given the admin is logged in to the Admin App
+    And the users page is opened from the address bar
+    When the users page is searched for "m5nomatch07"
+    Then the users page shows the message "No users found"
+    And the user list on the page has no users
+    And the users page summary line is empty

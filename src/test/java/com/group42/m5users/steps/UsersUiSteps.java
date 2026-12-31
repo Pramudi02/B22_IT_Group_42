@@ -75,6 +75,21 @@ public class UsersUiSteps {
         Check.eventually(page, expected, () -> users.statusesWithClass(BADGE_CLASSES.get(colour)));
     }
 
+    @Then("the users page shows the message {string}")
+    public void emptyMessage(String expected) {
+        Check.eventually(page, expected, users::emptyMessage);
+    }
+
+    @Then("the user list on the page has no users")
+    public void noUsers() {
+        Check.eventually(page, List.of(), users::usernames);
+    }
+
+    @Then("the users page summary line is empty")
+    public void emptySummary() {
+        Check.eventually(page, "", users::summary);
+    }
+
     @Then("the user list on the page shows only:")
     public void showsOnly(List<String> usernames) {
         Check.eventually(page, usernames.stream().map(clients::realName).toList(), users::usernames);

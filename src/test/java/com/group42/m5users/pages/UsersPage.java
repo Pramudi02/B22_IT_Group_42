@@ -84,6 +84,10 @@ public class UsersPage extends BasePage {
         return row(username).locator("button, a").allInnerTexts().stream().map(String::trim).toList();
     }
 
+    public String emptyMessage() {
+        return byTestId("users-empty").innerText();
+    }
+
     public String summary() {
         return byTestId("list-summary").innerText();
     }
