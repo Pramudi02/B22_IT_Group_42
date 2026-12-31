@@ -18,11 +18,13 @@ import java.util.Set;
 
 public class UsersApiSteps {
 
+    private final TestContext context;
     private final M5Clients clients;
     private final UsersApi users;
     private ApiResponse response;
 
     public UsersApiSteps(TestContext context, M5Clients clients) {
+        this.context = context;
         this.clients = clients;
         this.users = new UsersApi(context.api());
     }
@@ -38,6 +40,16 @@ public class UsersApiSteps {
     @Given("the M5 client {string} is deactivated")
     public void deactivate(String username) {
         clients.deactivate(username);
+    }
+
+    @Given("the M5 client {string} is activated again")
+    public void activate(String username) {
+        clients.activate(username);
+    }
+
+    @Given("the M5 client {string} is logged in to the API")
+    public void useClientToken(String username) {
+        context.api().useToken(clients.tokenOf(username));
     }
 
     @When("the user list API is called without parameters")
@@ -68,6 +80,11 @@ public class UsersApiSteps {
     @When("the user API deactivates the default admin")
     public void callDeactivateAdmin() {
         response = users.deactivate(clients.adminId());
+    }
+
+    @When("the M5 client purchases are requested with the old token")
+    public void callPurchases() {
+        response = clients.purchases();
     }
 
     @Then("the user API returns the M5 client {string} with the status {string}")

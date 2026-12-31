@@ -128,3 +128,26 @@ Feature: User Management API
     Then the status code is 401
     And the response message is "Authentication required"
     And the M5 client "m5_api11" still has the status "ACTIVE"
+
+  @G42-M5-API-13
+  Scenario: The token of a deactivated client stops working
+    Given the M5 clients are registered:
+      | username | full name       | email            |
+      | m5_api13 | M5 Api Thirteen | m5api13@test.com |
+    And the M5 client "m5_api13" is logged in to the API
+    And the M5 client "m5_api13" is deactivated
+    When the M5 client purchases are requested with the old token
+    Then the status code is 401
+    And the response message is "Your account is inactive. Please contact support."
+
+  @G42-M5-API-14
+  Scenario: An old token stays invalid after reactivation
+    Given the M5 clients are registered:
+      | username | full name       | email            |
+      | m5_api14 | M5 Api Fourteen | m5api14@test.com |
+    And the M5 client "m5_api14" is logged in to the API
+    And the M5 client "m5_api14" is deactivated
+    And the M5 client "m5_api14" is activated again
+    When the M5 client purchases are requested with the old token
+    Then the status code is 401
+    And the response message is "Invalid or expired token"
