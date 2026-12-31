@@ -20,6 +20,10 @@ public class UsersPage extends BasePage {
         byTestId("user-search-button").click();
     }
 
+    public boolean listShown() {
+        return byTestId("users-table").isVisible();
+    }
+
     /** Usernames on this page of the list, in the order they are shown. */
     public List<String> usernames() {
         return byTestId("users-table").locator(".user-username").allInnerTexts();
