@@ -140,3 +140,14 @@ Feature: Category Management UI
     And "m1 Outdoor" is deleted and confirmed on the M1 category list page
     Then the M1 category page alert is "Category cannot be deleted because it has 1 sub-category."
     And the M1 category list page shows "m1 Outdoor" with parent "—"
+
+  @bug @G42-M1-BUG-01
+  Scenario: Reset clears the search box and allows subsequent parent filtering
+    Given the admin is logged in to the Admin App
+    And the M1 main category "m1 Indoor" exists with sub-category "m1 Cactus"
+    And the M1 main category "m1 Garden" exists with sub-category "m1 Roses"
+    When the M1 category list page is opened
+    And "m1 Cactus" is searched on the M1 category list page
+    Then the M1 category list page shows only "m1 Cactus"
+    When Reset is clicked on the M1 category list page
+    Then the M1 category list page resets cleanly and parent filter "m1 Garden" shows "m1 Roses"

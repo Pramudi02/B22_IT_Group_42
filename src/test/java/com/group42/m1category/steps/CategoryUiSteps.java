@@ -1,5 +1,6 @@
 package com.group42.m1category.steps;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -48,6 +49,11 @@ public class CategoryUiSteps {
     @When("the M1 category list page is sorted by Name descending")
     public void sortByNameDescending() {
         listPage.sortByNameDescending();
+    }
+
+    @When("Reset is clicked on the M1 category list page")
+    public void clickReset() {
+        listPage.clickReset();
     }
 
     @When("the M1 add category page is opened")
@@ -131,6 +137,34 @@ public class CategoryUiSteps {
     @Then("the M1 category list page shows the empty message {string}")
     public void showsEmptyMessage(String expected) {
         Check.eventually(page, expected, listPage::emptyMessage);
+    }
+
+    @Then("the M1 category list page resets cleanly and parent filter {string} shows {string}")
+    public void resetsCleanlyAndParentFilterShows(String parentName, String expectedChild) {
+        List<String> expectedAll = List.of("m1 Indoor", "m1 Garden", "m1 Cactus", "m1 Roses");
+        Check.eventually(page, true, () -> listPage.categoryNames().containsAll(expectedAll));
+        String searchAfterReset = listPage.searchInputValue();
+        String parentAfterReset = listPage.selectedParentLabel();
+        String sortAfterReset = listPage.idSortOrder();
+        String urlAfterReset = listPage.currentUrl();
+        List<String> namesAfterReset = listPage.categoryNames();
+
+        listPage.filterByParent(parentName);
+        page.waitForCondition(() -> listPage.currentUrl().contains("parentId="));
+        page.waitForCondition(() -> !listPage.categoryNames().contains("m1 Indoor"));
+        List<String> namesAfterFilter = listPage.categoryNames();
+        String urlAfterFilter = listPage.currentUrl();
+
+        assertAll(
+                () -> assertEquals("", searchAfterReset, "Search box should be cleared after Reset"),
+                () -> assertEquals("All", parentAfterReset, "Parent filter should reset to All"),
+                () -> assertEquals("ascending", sortAfterReset, "ID ascending sort should be restored"),
+                () -> assertFalse(urlAfterReset.contains("page="), "Page 1 should be shown: " + urlAfterReset),
+                () -> assertTrue(namesAfterReset.containsAll(expectedAll), "All 4 categories should be listed"),
+                () -> assertTrue(namesAfterFilter.contains(expectedChild),
+                        "Selecting " + parentName + " after Reset should display " + expectedChild
+                                + " (actual rows: " + namesAfterFilter + ", url: " + urlAfterFilter + ")")
+        );
     }
 
     @Then("the M1 category page alert is {string}")
