@@ -97,3 +97,46 @@ Feature: Category Management UI
     And the M1 main category "m1 Indoor" exists with sub-category "m1 Cactus"
     When the M1 add category page is opened
     Then the M1 parent dropdown lists only main categories including "m1 Indoor" and not "m1 Cactus"
+
+  @G42-M1-UI-12
+  Scenario: Verify an existing main category name can be updated
+    Given the admin is logged in to the Admin App
+    And the M1 main category "m1 Tropic" exists
+    And the M1 category "m1 Foliage" does not exist
+    When the M1 category list page is opened
+    And Edit is clicked for "m1 Tropic" on the M1 category list page
+    Then the M1 edit category page opens for "m1 Tropic"
+    When the M1 category form is submitted with name "m1 Foliage" and no parent
+    Then the page address is "/admin/categories"
+    And the M1 category page alert is "Category updated successfully"
+    When "m1 Foliage" is searched on the M1 category list page
+    Then the M1 category list page shows "m1 Foliage" with parent "—"
+
+  @G42-M1-UI-13
+  Scenario: Verify cancelling category creation does not save the category
+    Given the admin is logged in to the Admin App
+    And the M1 category "m1 Bonsai" does not exist
+    When the M1 add category page is opened
+    And the M1 category form is cancelled after entering name "m1 Bonsai" and no parent
+    Then the page address is "/admin/categories"
+    When "m1 Bonsai" is searched on the M1 category list page
+    Then the M1 category list page shows the empty message "No category found"
+
+  @G42-M1-UI-14
+  Scenario: Verify a category without sub-categories or plants can be deleted
+    Given the admin is logged in to the Admin App
+    And the M1 main category "m1 Herbs" exists
+    When the M1 category list page is opened
+    And "m1 Herbs" is deleted and confirmed on the M1 category list page
+    Then the M1 category page alert is "Category deleted successfully"
+    When "m1 Herbs" is searched on the M1 category list page
+    Then the M1 category list page shows the empty message "No category found"
+
+  @G42-M1-UI-15
+  Scenario: Verify deletion of a main category with sub-categories is blocked
+    Given the admin is logged in to the Admin App
+    And the M1 main category "m1 Outdoor" exists with sub-category "m1 Shrubs"
+    When the M1 category list page is opened
+    And "m1 Outdoor" is deleted and confirmed on the M1 category list page
+    Then the M1 category page alert is "Category cannot be deleted because it has 1 sub-category."
+    And the M1 category list page shows "m1 Outdoor" with parent "—"

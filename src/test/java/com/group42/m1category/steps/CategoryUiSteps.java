@@ -13,6 +13,7 @@ import com.microsoft.playwright.Page;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.net.URI;
 import java.util.List;
 
 public class CategoryUiSteps {
@@ -68,6 +69,32 @@ public class CategoryUiSteps {
         formPage.enterName(name);
         formPage.selectParent(parentName);
         formPage.save();
+    }
+
+    @When("the M1 category form is cancelled after entering name {string} and no parent")
+    public void cancelFormWithNoParent(String name) {
+        data.trackIfCreatedByBrowser(name);
+        formPage.enterName(name);
+        formPage.selectNoParent();
+        formPage.cancel();
+    }
+
+    @When("Edit is clicked for {string} on the M1 category list page")
+    public void clickEdit(String name) {
+        listPage.clickEdit(name);
+    }
+
+    @When("{string} is deleted and confirmed on the M1 category list page")
+    public void deleteAndConfirm(String name) {
+        listPage.clickDelete(name);
+        listPage.confirmDelete();
+    }
+
+    @Then("the M1 edit category page opens for {string}")
+    public void editPageOpensFor(String name) {
+        String expectedPath = "/admin/categories/edit/" + data.categoryId(name);
+        Check.eventually(page, expectedPath, () -> URI.create(page.url()).getPath());
+        formPage.waitForForm();
     }
 
     @Then("the M1 category list page shows only {string}")
