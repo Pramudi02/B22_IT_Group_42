@@ -79,6 +79,14 @@ public class CategoryData {
         return categories().get(categoryId(name)).status() == 200;
     }
 
+    public List<String> mainCategoryNames() {
+        ApiResponse response = categories().mainCategories();
+        if (response.status() != 200) {
+            throw new IllegalStateException("Main categories request failed: " + response.body());
+        }
+        return response.texts("data", "name");
+    }
+
     /** Records a name that did not exist before a browser action so cleanup removes it if created. */
     public void trackIfCreatedByBrowser(String name) {
         if (name == null || name.isBlank()) {

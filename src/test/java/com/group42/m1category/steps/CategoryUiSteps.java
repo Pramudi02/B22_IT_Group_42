@@ -1,5 +1,7 @@
 package com.group42.m1category.steps;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.group42.common.support.Check;
@@ -113,6 +115,24 @@ public class CategoryUiSteps {
     public void showsCategoryWithParent(String name, String expectedParent) {
         Check.eventually(page, true, () -> listPage.categoryNames().contains(name));
         Check.eventually(page, expectedParent, () -> listPage.parentOf(name));
+    }
+
+    @Then("the M1 category name error is {string}")
+    public void categoryNameErrorIs(String expected) {
+        Check.eventually(page, expected, formPage::nameError);
+    }
+
+    @Then("the M1 parent dropdown lists only main categories including {string} and not {string}")
+    public void parentDropdownListsOnlyMain(String mainName, String subName) {
+        List<String> expectedMains = data.mainCategoryNames().stream().sorted().toList();
+        Check.eventually(page, expectedMains, () -> formPage.parentOptionLabels().stream()
+                .skip(1)
+                .sorted()
+                .toList());
+        List<String> options = formPage.parentOptionLabels();
+        assertTrue(options.contains(mainName), "Expected main category " + mainName + " in " + options);
+        assertFalse(options.contains(subName), "Did not expect sub-category " + subName + " in " + options);
+        assertEquals(expectedMains, options.stream().skip(1).sorted().toList());
     }
 
     /** Runs before the shared hook closes the Playwright context (higher order runs first). */

@@ -61,3 +61,39 @@ Feature: Category Management UI
     And the M1 category page alert is "Category created successfully"
     When the M1 category list page is filtered by parent "m1 Indoor"
     Then the M1 category list page shows "m1 Moss" with parent "m1 Indoor"
+
+  @G42-M1-UI-07
+  Scenario: Verify an empty category name is rejected
+    Given the admin is logged in to the Admin App
+    When the M1 add category page is opened
+    And the M1 category form is submitted with name "" and no parent
+    Then the M1 category name error is "Category name is required"
+
+  @G42-M1-UI-08
+  Scenario: Verify a category name shorter than 3 characters is rejected
+    Given the admin is logged in to the Admin App
+    When the M1 add category page is opened
+    And the M1 category form is submitted with name "Al" and no parent
+    Then the M1 category name error is "Category name must be between 3 and 10 characters"
+
+  @G42-M1-UI-09
+  Scenario: Verify a category name longer than 10 characters is rejected
+    Given the admin is logged in to the Admin App
+    When the M1 add category page is opened
+    And the M1 category form is submitted with name "m1 Tropical" and no parent
+    Then the M1 category name error is "Category name must be between 3 and 10 characters"
+
+  @G42-M1-UI-10
+  Scenario: Verify a case-insensitive duplicate main category name is rejected
+    Given the admin is logged in to the Admin App
+    And the M1 main category "m1 Cactus" exists
+    When the M1 add category page is opened
+    And the M1 category form is submitted with name "M1 CACTUS" and no parent
+    Then the M1 category name error is "Category name already exists"
+
+  @G42-M1-UI-11
+  Scenario: Verify only main categories appear in the Parent Category dropdown
+    Given the admin is logged in to the Admin App
+    And the M1 main category "m1 Indoor" exists with sub-category "m1 Cactus"
+    When the M1 add category page is opened
+    Then the M1 parent dropdown lists only main categories including "m1 Indoor" and not "m1 Cactus"
