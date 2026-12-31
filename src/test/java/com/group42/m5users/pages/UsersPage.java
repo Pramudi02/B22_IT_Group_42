@@ -96,8 +96,12 @@ public class UsersPage extends BasePage {
         return byTestId("list-summary").innerText();
     }
 
+    /** Clicks Deactivate and waits until the dialog is open, because it ignores clicks while it fades in. */
     public void clickDeactivate(String username) {
         row(username).locator(".btn-deactivate").click();
+        dialog().waitFor();
+        page.waitForCondition(() -> (boolean) dialog().evaluate(
+                "d => d.classList.contains('show') && d.getAnimations({subtree: true}).length === 0"));
     }
 
     public void clickActivate(String username) {

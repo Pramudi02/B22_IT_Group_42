@@ -109,3 +109,17 @@ Feature: Users page
     Then the user list row of "m5_client09" has a green "Active" badge
     And the user list row of "m5_client09" has only the action "Deactivate"
     And the M5 client "m5_client09" still has the status "ACTIVE"
+
+  @G42-M5-UI-10
+  Scenario: A user is activated without a prompt
+    Given the M5 clients are registered:
+      | username    | full name     | email               |
+      | m5_client10 | M5 Client Ten | m5client10@test.com |
+    And the M5 client "m5_client10" is deactivated
+    And the admin is logged in to the Admin App
+    And the users page is opened from the address bar
+    And the users page is searched for "m5_client10"
+    When the user list button Activate of "m5_client10" is clicked
+    Then the users page shows the alert "User activated successfully."
+    And the users page shows no dialog
+    And the user list row of "m5_client10" has a green "Active" badge

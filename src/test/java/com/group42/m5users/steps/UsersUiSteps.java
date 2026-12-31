@@ -64,6 +64,11 @@ public class UsersUiSteps {
         users.clickDeactivate(clients.realName(username));
     }
 
+    @When("the user list button Activate of {string} is clicked")
+    public void clickActivate(String username) {
+        users.clickActivate(clients.realName(username));
+    }
+
     @When("the users page dialog button Deactivate is clicked")
     public void confirmDialog() {
         users.confirmDialog();
@@ -77,6 +82,11 @@ public class UsersUiSteps {
     @When("the users page is reloaded")
     public void reload() {
         users.reload();
+    }
+
+    @Then("the users page shows no dialog")
+    public void noDialog() {
+        assertFalse(users.dialogShown(), "A dialog is open");
     }
 
     @Then("the users page dialog has the title {string}")
