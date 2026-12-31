@@ -51,23 +51,32 @@ public class M5Clients {
         expect(200, users().deactivate(idOf(username)));
     }
 
+    public String statusOf(String username) {
+        return expect(200, users().users(Map.of("search", realName(username))))
+                .texts("data.content", "status").get(0);
+    }
+
+    public int adminId() {
+        return adminLogin().number("data.user.id");
+    }
+
     public String tokenOf(String username) {
-        return tokenFrom(new AuthApi(context.newApiClient())
-                .clientLogin(realName(username), Config.get("client.password")));
+        return expect(200, new AuthApi(context.newApiClient())
+                .clientLogin(realName(username), Config.get("client.password"))).text("data.token");
     }
 
     private UsersApi users() {
         if (users == null) {
             ApiClient admin = context.newApiClient();
-            admin.useToken(tokenFrom(new AuthApi(admin)
-                    .adminLogin(Config.get("admin.username"), Config.get("admin.password"))));
+            admin.useToken(adminLogin().text("data.token"));
             users = new UsersApi(admin);
         }
         return users;
     }
 
-    private String tokenFrom(ApiResponse login) {
-        return expect(200, login).text("data.token");
+    private ApiResponse adminLogin() {
+        return expect(200, new AuthApi(context.newApiClient())
+                .adminLogin(Config.get("admin.username"), Config.get("admin.password")));
     }
 
     private ApiResponse expect(int status, ApiResponse response) {

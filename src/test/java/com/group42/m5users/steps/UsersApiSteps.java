@@ -55,6 +55,32 @@ public class UsersApiSteps {
         response = users.users(Map.of("search", clients.realName(text).toUpperCase()));
     }
 
+    @When("the user API deactivates the M5 client {string}")
+    public void callDeactivate(String username) {
+        response = users.deactivate(clients.idOf(username));
+    }
+
+    @When("the user API activates the M5 client {string}")
+    public void callActivate(String username) {
+        response = users.activate(clients.idOf(username));
+    }
+
+    @When("the user API deactivates the default admin")
+    public void callDeactivateAdmin() {
+        response = users.deactivate(clients.adminId());
+    }
+
+    @Then("the user API returns the M5 client {string} with the status {string}")
+    public void returnedClient(String username, String status) {
+        assertEquals(clients.realName(username), response.text("data.username"));
+        assertEquals(status, response.text("data.status"));
+    }
+
+    @Then("the M5 client {string} still has the status {string}")
+    public void stillHasStatus(String username, String expected) {
+        assertEquals(expected, clients.statusOf(username));
+    }
+
     @Then("the user list API returns only users with the {word} {string}")
     public void onlyUsersWith(String field, String expected) {
         assertEquals(Set.of(expected), Set.copyOf(response.texts("data.content", field)));

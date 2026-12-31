@@ -61,3 +61,70 @@ Feature: User Management API
     Then the status code is 400
     And the response field "success" is "false"
     And the response message is "Invalid sortBy value. Allowed: registeredDate, username"
+
+  @G42-M5-API-06
+  Scenario: An Active client is deactivated
+    Given the M5 clients are registered:
+      | username | full name  | email            |
+      | m5_api06 | M5 Api Six | m5api06@test.com |
+    And the API is used with an admin token
+    When the user API deactivates the M5 client "m5_api06"
+    Then the status code is 200
+    And the response message is "User deactivated successfully."
+    And the user API returns the M5 client "m5_api06" with the status "INACTIVE"
+
+  @G42-M5-API-07
+  Scenario: An Inactive client cannot be deactivated again
+    Given the M5 clients are registered:
+      | username | full name    | email            |
+      | m5_api07 | M5 Api Seven | m5api07@test.com |
+    And the M5 client "m5_api07" is deactivated
+    And the API is used with an admin token
+    When the user API deactivates the M5 client "m5_api07"
+    Then the status code is 409
+    And the response field "success" is "false"
+    And the response message is "User is already inactive"
+    And the M5 client "m5_api07" still has the status "INACTIVE"
+
+  @G42-M5-API-08
+  Scenario: An Inactive client is activated
+    Given the M5 clients are registered:
+      | username | full name    | email            |
+      | m5_api08 | M5 Api Eight | m5api08@test.com |
+    And the M5 client "m5_api08" is deactivated
+    And the API is used with an admin token
+    When the user API activates the M5 client "m5_api08"
+    Then the status code is 200
+    And the response message is "User activated successfully."
+    And the user API returns the M5 client "m5_api08" with the status "ACTIVE"
+
+  @G42-M5-API-09
+  Scenario: An Active client cannot be activated again
+    Given the M5 clients are registered:
+      | username | full name   | email            |
+      | m5_api09 | M5 Api Nine | m5api09@test.com |
+    And the API is used with an admin token
+    When the user API activates the M5 client "m5_api09"
+    Then the status code is 409
+    And the response field "success" is "false"
+    And the response message is "User is already active"
+
+  @G42-M5-API-10
+  Scenario: The Admin account cannot be deactivated
+    Given the API is used with an admin token
+    When the user API deactivates the default admin
+    Then the status code is 404
+    And the response message is "User not found"
+    # a new admin login still works
+    And the API is used with an admin token
+
+  @G42-M5-API-11
+  Scenario: Deactivating a client needs a token
+    Given the M5 clients are registered:
+      | username | full name     | email            |
+      | m5_api11 | M5 Api Eleven | m5api11@test.com |
+    And the API is used without a token
+    When the user API deactivates the M5 client "m5_api11"
+    Then the status code is 401
+    And the response message is "Authentication required"
+    And the M5 client "m5_api11" still has the status "ACTIVE"
