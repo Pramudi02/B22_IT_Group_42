@@ -65,6 +65,11 @@ public class M5Clients {
                 .clientLogin(realName(username), Config.get("client.password"))).text("data.token");
     }
 
+    /** Uses the token of the scenario. */
+    public ApiResponse purchases() {
+        return context.api().get("/api/client/purchases");
+    }
+
     private UsersApi users() {
         if (users == null) {
             ApiClient admin = context.newApiClient();
