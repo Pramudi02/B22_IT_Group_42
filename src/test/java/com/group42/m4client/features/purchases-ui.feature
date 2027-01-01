@@ -31,7 +31,7 @@ Feature: My Purchases page and header
     Then the header shows the user "m4_buyer01" with My Purchases and Logout
     And the header has no Login or Register link
 
-  @G42-M4-BUG-03
+  @bug @G42-M4-BUG-03
   Scenario: The purchase date is shown in Sri Lanka time
     Given these plants exist:
       | name          | price | stock |

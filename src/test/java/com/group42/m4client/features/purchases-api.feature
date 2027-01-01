@@ -22,7 +22,7 @@ Feature: My Purchases and Plant Details API
     Then the status code is 403
     And the response message is "You do not have permission to access this resource"
 
-  @G42-M4-API-13
+  @bug @G42-M4-API-13 @G42-M4-BUG-04
   Scenario: A client sees only their own purchases
     Given these plants exist:
       | name          | price | stock |
