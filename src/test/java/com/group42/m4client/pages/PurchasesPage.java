@@ -26,8 +26,9 @@ public class PurchasesPage extends BasePage {
                 .locator(".purchase-date").innerText().trim();
     }
 
-    public String emptyMessage() {
-        return byTestId("purchases-empty").innerText().trim();
+     public String emptyMessage() {
+        Locator message = byTestId("purchases-empty");
+        return message.isVisible() ? message.innerText().trim() : "";
     }
 
     private Locator rows() {
