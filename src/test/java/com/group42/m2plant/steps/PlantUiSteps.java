@@ -39,11 +39,7 @@ public class PlantUiSteps {
     @Given("the Edit Plant page of {string} is open")
     public void openEditPlant(String plant) {
         formPage.openEdit(data.plantId(plant));
-    }
-
-    @When("the Edit Plant page for id {int} is opened")
-    public void openEditPlantById(int id) {
-        formPage.openEdit(id);
+        Check.eventually(page, data.plantName(plant), formPage::nameValue);
     }
 
     @When("{string} is searched in the Admin Plants list")
@@ -51,35 +47,14 @@ public class PlantUiSteps {
         plantsPage.search(data.plantName(text));
     }
 
-    @When("all plants of the main category {string} are chosen in the Admin Plants list")
-    public void chooseMainCategory(String category) {
-        plantsPage.chooseCategory("All " + data.categoryName(category));
-    }
-
-    @When("the Admin Plants list is sorted by {string} {string}")
-    public void sortBy(String field, String direction) {
-        plantsPage.sortBy(field, direction);
-    }
-
-    @When("the Admin Plants filters are reset")
-    public void resetFilters() {
-        plantsPage.resetFilters();
-    }
-
-    @When("page {int} is selected in the Admin Plants list")
-    public void selectPage(int pageNumber) {
-        plantsPage.goToPage(pageNumber);
+    @When("the browser Back button is pressed on the Admin Plants list")
+    public void pressBack() {
+        plantsPage.goBack();
     }
 
     @When("Edit is clicked for {string} in the Admin Plants list")
     public void clickEdit(String plant) {
         plantsPage.clickEdit(data.plantName(plant));
-    }
-
-    @When("deleting {string} is started and cancelled in the Admin Plants list")
-    public void deleteAndCancel(String plant) {
-        plantsPage.clickDelete(data.plantName(plant));
-        plantsPage.cancelDelete();
     }
 
     @When("deleting {string} is confirmed in the Admin Plants list")
@@ -90,31 +65,28 @@ public class PlantUiSteps {
 
     @When("the Plant form is submitted with name {string}, category {string}, price {string} and quantity {string}")
     public void submitPlantForm(String name, String category, String price, String quantity) {
-        formPage.fillName(name.isEmpty() ? "" : data.plantName(name));
-        if (!category.isEmpty()) {
-            formPage.selectCategory(data.categoryName(category));
-        }
-        formPage.fillPrice(price);
-        formPage.fillQuantity(quantity);
-        formPage.save();
-    }
-
-    @When("the Plant form is submitted with raw name {string}, category {string}, price {string} and quantity {string}")
-    public void submitPlantFormWithRawName(String name, String category, String price, String quantity) {
-        formPage.fillName(name);
-        if (!category.isEmpty()) {
-            formPage.selectCategory(data.categoryName(category));
-        }
-        formPage.fillPrice(price);
-        formPage.fillQuantity(quantity);
-        formPage.save();
-    }
-
-    @When("the Plant form is updated to name {string}, price {string} and quantity {string} and saved")
-    public void updatePlantForm(String name, String price, String quantity) {
         formPage.fillName(data.plantName(name));
+        formPage.selectCategory(data.categoryName(category));
         formPage.fillPrice(price);
         formPage.fillQuantity(quantity);
+        formPage.save();
+    }
+
+    @When("only the price is changed to {string} on the Edit Plant page and saved")
+    public void changePrice(String price) {
+        formPage.fillPrice(price);
+        formPage.save();
+    }
+
+    @When("only the quantity is changed to {string} on the Edit Plant page and saved")
+    public void changeQuantity(String quantity) {
+        formPage.fillQuantity(quantity);
+        formPage.save();
+    }
+
+    @When("only the name is changed to {string} on the Edit Plant page and saved")
+    public void changeName(String name) {
+        formPage.fillName(data.plantName(name));
         formPage.save();
     }
 
@@ -122,28 +94,6 @@ public class PlantUiSteps {
     public void listsOnly(List<String> plants) {
         List<String> expected = plants.stream().map(data::plantName).sorted().toList();
         Check.eventually(page, expected, () -> plantsPage.plantNames().stream().sorted().toList());
-    }
-
-    @Then("the Admin Plants list shows in this order:")
-    public void listsInOrder(List<String> plants) {
-        Check.eventually(page, plants.stream().map(data::plantName).toList(), plantsPage::plantNames);
-    }
-
-    @Then("the Admin Plants list shows {int} row(s)")
-    public void rowCount(int expected) {
-        Check.eventually(page, expected, () -> plantsPage.plantNames().size());
-    }
-
-    @Then("the Admin Plants list shows {string}")
-    public void containsPlant(String plant) {
-        String realName = data.plantName(plant);
-        Check.eventually(page, true, () -> plantsPage.plantNames().contains(realName));
-    }
-
-    @Then("the Admin Plants list does not show {string}")
-    public void doesNotContainPlant(String plant) {
-        String realName = data.plantName(plant);
-        Check.eventually(page, false, () -> plantsPage.plantNames().contains(realName));
     }
 
     @Then("the Admin Plants list shows price {string} for {string}")
@@ -174,15 +124,10 @@ public class PlantUiSteps {
         Check.eventually(page, false, () -> plantsPage.hasLowBadge(realName));
     }
 
-    @Then("the Admin Plants list shows the empty message {string}")
-    public void emptyMessage(String expected) {
-        Check.eventually(page, expected, plantsPage::emptyMessage);
-    }
-
-    @Then("the Admin Plants filters are cleared")
-    public void filtersCleared() {
-        Check.eventually(page, "", plantsPage::searchInputValue);
-        Check.eventually(page, "", plantsPage::selectedCategoryValue);
+    @Then("the Admin Plants search box shows {string}")
+    public void searchBoxShows(String text) {
+        Check.eventually(page, "/admin/plants", () -> URI.create(page.url()).getPath());
+        Check.eventually(page, data.plantName(text), plantsPage::searchInputValue);
     }
 
     @Then("the Admin Plants page shows the alert {string}")
@@ -201,9 +146,8 @@ public class PlantUiSteps {
         Check.eventually(page, expected, () -> formPage.fieldError(field));
     }
 
-    @Then("the Edit Plant page shows {string} with a Back to Plants link")
-    public void editNotFound(String expected) {
-        Check.eventually(page, expected, formPage::notFoundMessage);
-        Check.eventually(page, true, formPage::backToPlantsVisible);
+    @Then("the Plant form shows the name {string}")
+    public void formShowsName(String plant) {
+        Check.eventually(page, data.plantName(plant), formPage::nameValue);
     }
 }

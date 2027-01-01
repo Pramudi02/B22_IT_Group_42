@@ -4,7 +4,7 @@ import com.group42.common.api.ApiClient;
 import com.group42.common.api.ApiResponse;
 import java.util.Map;
 
-/** Wrapper for the Admin Plant Management REST endpoints (and sale setup for delete checks). */
+/** Wrapper for the Admin Plant Management REST endpoints. */
 public class PlantApi {
 
     private static final String PLANTS = "/api/admin/plants";
@@ -37,13 +37,5 @@ public class PlantApi {
 
     public ApiResponse delete(int id) {
         return api.delete(PLANTS + "/" + id);
-    }
-
-    public ApiResponse inStock() {
-        return api.get(PLANTS + "/in-stock");
-    }
-
-    public ApiResponse recordSale(int plantId, int quantity) {
-        return api.post("/api/admin/sales", Map.of("plantId", plantId, "quantity", quantity));
     }
 }
