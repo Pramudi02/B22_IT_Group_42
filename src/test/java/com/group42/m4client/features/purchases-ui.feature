@@ -14,9 +14,13 @@ Feature: My Purchases page and header
     Then purchase row 1 shows "m4 Cactus Pot" with quantity "1", unit price "8.00" and total "8.00"
     And purchase row 2 shows "m4 Fern Plant" with quantity "2", unit price "12.50" and total "25.00"
 
-  @G42-M4-UI-13
+  @bug @G42-M4-UI-13 @G42-M4-BUG-04
   Scenario: A client without purchases sees a message
-    Given the client "m4_buyer02" is logged in to the Client App
+    Given these plants exist:
+      | name          | price | stock |
+      | m4 Other Fern | 5.00  | 10    |
+    And "m4_buyer01" has bought 1 of "m4 Other Fern"
+    And the client "m4_buyer02" is logged in to the Client App
     When My Purchases is opened
     Then My Purchases shows the message "You have not made any purchases yet."
 
