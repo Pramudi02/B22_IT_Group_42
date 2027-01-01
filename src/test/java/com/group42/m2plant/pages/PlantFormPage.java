@@ -23,6 +23,10 @@ public class PlantFormPage extends BasePage {
         byTestId("plant-name").fill(name);
     }
 
+    public String nameValue() {
+        return byTestId("plant-name").inputValue();
+    }
+
     public void selectCategory(String subCategoryLabel) {
         byTestId("plant-category").selectOption(new SelectOption().setLabel(subCategoryLabel));
     }

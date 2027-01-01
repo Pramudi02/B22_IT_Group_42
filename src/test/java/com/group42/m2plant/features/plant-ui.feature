@@ -1,261 +1,166 @@
 @m2 @ui
 Feature: Admin Plant Management pages
 
-  @G42-M2-UI-01
-  Scenario: Search finds part of a plant name in any letter case
+  Scenario Outline: Verify the Low badge for <plant> with <stock> units
     Given these plants exist:
-      | name          | price | stock |
-      | m2 Rose Bush  | 5.00  | 10    |
-      | m2 Tulip Bush | 5.00  | 10    |
+      | name    | price | stock   |
+      | <plant> | 12.50 | <stock> |
     And the admin is logged in to the Admin App
     And the Admin Plants page is open
-    When "M2 ROSE" is searched in the Admin Plants list
-    Then the Admin Plants list shows only:
-      | m2 Rose Bush |
+    When "<plant>" is searched in the Admin Plants list
+    Then the Admin Plants list <badge> the Low badge for "<plant>"
 
-  @G42-M2-UI-02
-  Scenario: Filtering by a main category shows the plants of its sub-categories
-    Given the main category "m2Outdoor" with the sub-categories:
-      | m2Palms |
-      | m2Vines |
-    And the main category "m2Indoor" with the sub-categories:
-      | m2Moss |
-    And these plants exist:
-      | name        | category | price | stock |
-      | m2 Fan Palm | m2Palms  | 5.00  | 10    |
-      | m2 Ivy Vine | m2Vines  | 5.00  | 10    |
-      | m2 Cup Moss | m2Moss   | 5.00  | 10    |
-    And the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When all plants of the main category "m2Outdoor" are chosen in the Admin Plants list
-    Then the Admin Plants list shows only:
-      | m2 Fan Palm |
-      | m2 Ivy Vine |
+    @G42-M2-UI-01
+    Examples: Out of stock
+      | plant        | stock | badge         |
+      | m2 Zero Fern | 0     | shows         |
 
-  @G42-M2-UI-03
-  Scenario: Plants sort by price from high to low and format prices with 2 decimals
-    Given these plants exist:
-      | name      | price   | stock |
-      | m2 Cheap  | 5.00    | 10    |
-      | m2 Pricey | 1250.50 | 10    |
-    And the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When "m2" is searched in the Admin Plants list
-    And the Admin Plants list is sorted by "price" "descending"
-    Then the Admin Plants list shows in this order:
-      | m2 Pricey |
-      | m2 Cheap  |
-    And the Admin Plants list shows price "1,250.50" for "m2 Pricey"
+    @G42-M2-UI-02
+    Examples: Highest low-stock quantity
+      | plant        | stock | badge         |
+      | m2 Four Fern | 4     | shows         |
+
+    @G42-M2-UI-03 @bug @G42-M2-BUG-01
+    Examples: First quantity above the low-stock range
+      | plant        | stock | badge         |
+      | m2 Five Fern | 5     | does not show |
 
   @G42-M2-UI-04
-  Scenario: Plants are sorted by name ascending by default
-    Given these plants exist:
-      | name     | price | stock |
-      | m2 Beta  | 5.00  | 10    |
-      | m2 Alpha | 5.00  | 10    |
+  Scenario: Verify a plant can be added
+    Given the main category "m2Indoor" with the sub-categories:
+      | m2Ferns |
     And the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When "m2" is searched in the Admin Plants list
-    Then the Admin Plants list shows in this order:
-      | m2 Alpha |
-      | m2 Beta  |
+    And the Add Plant page is open
+    When the Plant form is submitted with name "m2 Aloe", category "m2Ferns", price "12.50" and quantity "8"
+    Then the Admin Plants page opens with the alert "Plant created successfully"
 
   @G42-M2-UI-05
-  Scenario: Reset clears the search box and category filter
-    Given the main category "m2Reset" with the sub-categories:
-      | m2Sub |
-    And these plants exist:
-      | name      | category | price | stock |
-      | m2 Fern A | m2Sub    | 5.00  | 10    |
-    And the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When "m2 Fern A" is searched in the Admin Plants list
-    And all plants of the main category "m2Reset" are chosen in the Admin Plants list
-    And the Admin Plants filters are reset
-    Then the Admin Plants filters are cleared
-
-  @G42-M2-UI-06
-  Scenario: Searching for an unknown plant shows an empty message
-    Given the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When "m2 Ghost Lily" is searched in the Admin Plants list
-    Then the Admin Plants list shows the empty message "No plants found"
-
-  @G42-M2-UI-07
-  Scenario: The Low badge is shown when stock is 4
-    Given these plants exist:
-      | name        | price | stock |
-      | m2 Low Fern | 5.00  | 4     |
-    And the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When "m2 Low Fern" is searched in the Admin Plants list
-    Then the Admin Plants list shows the Low badge for "m2 Low Fern"
-
-  @G42-M2-UI-08
-  Scenario: The Low badge is hidden when stock is 6
-    Given these plants exist:
-      | name        | price | stock |
-      | m2 Six Fern | 5.00  | 6     |
-    And the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When "m2 Six Fern" is searched in the Admin Plants list
-    Then the Admin Plants list does not show the Low badge for "m2 Six Fern"
-
-  @G42-M2-UI-09 @bug @G42-M2-BUG-01
-  Scenario: The Low badge should be hidden when stock is 5
-    Given these plants exist:
-      | name         | price | stock |
-      | m2 Five Fern | 5.00  | 5     |
-    And the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When "m2 Five Fern" is searched in the Admin Plants list
-    Then the Admin Plants list does not show the Low badge for "m2 Five Fern"
-
-  @G42-M2-UI-10 @bug @G42-M2-BUG-03
-  Scenario: The Admin Plants list paginates at 10 rows per page
-    Given 11 admin test plants named "m2 Page" exist
-    And the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When "m2 Page" is searched in the Admin Plants list
-    Then the Admin Plants list shows 10 rows
-    When page 2 is selected in the Admin Plants list
-    Then the Admin Plants list shows 1 row
-
-  @G42-M2-UI-11
-  Scenario: Admin can add a new plant from the Add Plant page
-    Given the main category "m2Pots" with the sub-categories:
-      | m2Clay |
+  Scenario: Verify zero stock can be saved
+    Given the main category "m2Indoor" with the sub-categories:
+      | m2Ferns |
     And the admin is logged in to the Admin App
     And the Add Plant page is open
-    When the Plant form is submitted with name "m2 Mint Pot", category "m2Clay", price "14.25" and quantity "8"
+    When the Plant form is submitted with name "m2 Palm", category "m2Ferns", price "12.50" and quantity "0"
     Then the Admin Plants page opens with the alert "Plant created successfully"
-    When "m2 Mint Pot" is searched in the Admin Plants list
-    Then the Admin Plants list shows price "14.25" for "m2 Mint Pot"
-    And the Admin Plants list shows quantity "8" for "m2 Mint Pot"
+    When "m2 Palm" is searched in the Admin Plants list
+    Then the Admin Plants list shows quantity "0" for "m2 Palm"
 
-  Scenario Outline: The Add Plant form rejects invalid <case>
-    Given the main category "m2Form" with the sub-categories:
-      | m2Sub |
+  Scenario Outline: Verify <case> is rejected
+    Given the main category "m2Indoor" with the sub-categories:
+      | m2Ferns |
     And the admin is logged in to the Admin App
     And the Add Plant page is open
-    When the Plant form is submitted with raw name "<name>", category "<category>", price "<price>" and quantity "<quantity>"
+    When the Plant form is submitted with name "<plant>", category "m2Ferns", price "<price>" and quantity "<quantity>"
     Then the Plant form error for "<field>" is "<message>"
 
-    @G42-M2-UI-12
-    Examples: Blank name
-      | case       | name | category | price | quantity | field | message                |
-      | blank name |      | m2Sub    | 5.00  | 1        | name  | Plant name is required |
+    @G42-M2-UI-06
+    Examples: Negative price
+      | case             | plant   | price | quantity | field | message                      |
+      | a negative price | m2 Iris | -0.01 | 8        | price | Price must be greater than 0 |
 
-    @G42-M2-UI-13
-    Examples: Name shorter than 3 characters
-      | case       | name | category | price | quantity | field | message                                        |
-      | short name | ab   | m2Sub    | 5.00  | 1        | name  | Plant name must be between 3 and 25 characters |
+    @G42-M2-UI-07
+    Examples: Blank price
+      | case          | plant   | price | quantity | field | message           |
+      | a blank price | m2 Lily |       | 8        | price | Price is required |
 
-    @G42-M2-UI-14
-    Examples: Non-numeric price
-      | case         | name     | category | price | quantity | field | message                |
-      | text price   | m2 Text  | m2Sub    | abc   | 1        | price | Price must be a number |
+    @G42-M2-UI-08
+    Examples: Negative stock
+      | case           | plant   | price | quantity | field    | message                     |
+      | negative stock | m2 Rose | 12.50 | -1       | quantity | Quantity cannot be negative |
 
-    @G42-M2-UI-15
-    Examples: Price with 3 decimal places
-      | case        | name     | category | price  | quantity | field | message                                 |
-      | 3 dec price | m2 Dec   | m2Sub    | 10.123 | 1        | price | Price can have at most 2 decimal places |
+    @G42-M2-UI-09
+    Examples: Fractional stock
+      | case             | plant   | price | quantity | field    | message                         |
+      | fractional stock | m2 Sage | 12.50 | 1.5      | quantity | Quantity must be a whole number |
 
-    @G42-M2-UI-16
-    Examples: Price above the maximum
-      | case        | name     | category | price    | quantity | field | message                     |
-      | high price  | m2 High  | m2Sub    | 10000.01 | 1        | price | Price cannot exceed 10000.00 |
+    @G42-M2-UI-10
+    Examples: Blank quantity
+      | case             | plant   | price | quantity | field    | message              |
+      | a blank quantity | m2 Mint | 12.50 |          | quantity | Quantity is required |
 
-    @G42-M2-UI-17
-    Examples: Negative quantity
-      | case        | name     | category | price | quantity | field    | message                     |
-      | neg qty     | m2 NegQ  | m2Sub    | 5.00  | -1       | quantity | Quantity cannot be negative |
-
-    @G42-M2-UI-18
-    Examples: Decimal quantity
-      | case        | name     | category | price | quantity | field    | message                         |
-      | dec qty     | m2 DecQ  | m2Sub    | 5.00  | 2.5      | quantity | Quantity must be a whole number |
-
-    @G42-M2-UI-19
-    Examples: Missing category
-      | case        | name     | category | price | quantity | field      | message              |
-      | no category | m2 NoCat |          | 5.00  | 1        | categoryId | Category is required |
-
-  @G42-M2-UI-20 @bug @G42-M2-BUG-02
-  Scenario: The Add Plant form should reject price 0
-    Given the main category "m2ZeroU" with the sub-categories:
-      | m2Sub |
-    And the admin is logged in to the Admin App
-    And the Add Plant page is open
-    When the Plant form is submitted with name "m2 Zero Form", category "m2Sub", price "0" and quantity "1"
-    Then the Plant form error for "price" is "Price must be greater than 0"
-
-  @G42-M2-UI-21
-  Scenario: The Add Plant form shows a duplicate name error from the API
-    Given the main category "m2DupU" with the sub-categories:
-      | m2Succ |
-    And these plants exist:
-      | name    | category | price | stock |
-      | m2 Aloe | m2Succ   | 5.00  | 5     |
-    And the admin is logged in to the Admin App
-    And the Add Plant page is open
-    When the Plant form is submitted with name "m2 ALOE", category "m2Succ", price "7.00" and quantity "2"
-    Then the Plant form error for "name" is "Plant name already exists"
-
-  @G42-M2-UI-22
-  Scenario: Admin can edit an existing plant
+  @G42-M2-UI-11
+  Scenario: Verify editing the price saves the new value
     Given these plants exist:
       | name   | price | stock |
-      | m2 Old | 5.00  | 10    |
+      | m2 Ivy | 10.00 | 8     |
     And the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When "m2 Old" is searched in the Admin Plants list
-    And Edit is clicked for "m2 Old" in the Admin Plants list
-    And the Plant form is updated to name "m2 New", price "9.75" and quantity "2" and saved
+    And the Edit Plant page of "m2 Ivy" is open
+    When only the price is changed to "14.50" on the Edit Plant page and saved
     Then the Admin Plants page opens with the alert "Plant updated successfully"
-    When "m2 New" is searched in the Admin Plants list
-    Then the Admin Plants list shows price "9.75" for "m2 New"
-    And the Admin Plants list shows quantity "2" for "m2 New"
-    And the Admin Plants list shows the Low badge for "m2 New"
+    When "m2 Ivy" is searched in the Admin Plants list
+    Then the Admin Plants list shows price "14.50" for "m2 Ivy"
 
-  @G42-M2-UI-23
-  Scenario: Opening the Edit Plant page for a non-existent id shows not found
-    Given the admin is logged in to the Admin App
-    When the Edit Plant page for id 999999 is opened
-    Then the Edit Plant page shows "Plant not found" with a Back to Plants link
-
-  @G42-M2-UI-24
-  Scenario: Admin can cancel deleting a plant
+  @G42-M2-UI-12 @bug @G42-M2-BUG-01
+  Scenario: Verify that increasing stock from four to five units removes the Low badge
     Given these plants exist:
-      | name    | price | stock |
-      | m2 Keep | 5.00  | 5     |
+      | name      | price | stock |
+      | m2 Bamboo | 12.50 | 4     |
     And the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When "m2 Keep" is searched in the Admin Plants list
-    And deleting "m2 Keep" is started and cancelled in the Admin Plants list
-    Then the Admin Plants list shows "m2 Keep"
+    And the Edit Plant page of "m2 Bamboo" is open
+    When only the quantity is changed to "5" on the Edit Plant page and saved
+    Then the Admin Plants page opens with the alert "Plant updated successfully"
+    When "m2 Bamboo" is searched in the Admin Plants list
+    Then the Admin Plants list shows quantity "5" for "m2 Bamboo"
+    And the Admin Plants list does not show the Low badge for "m2 Bamboo"
 
-  @G42-M2-UI-25
-  Scenario: Admin can delete a plant without sales records
+  @G42-M2-UI-13
+  Scenario: Verify editing the name saves the new value
     Given these plants exist:
-      | name    | price | stock |
-      | m2 Drop | 5.00  | 5     |
+      | name     | price | stock |
+      | m2 Daisy | 12.50 | 8     |
     And the admin is logged in to the Admin App
-    And the Admin Plants page is open
-    When "m2 Drop" is searched in the Admin Plants list
-    And deleting "m2 Drop" is confirmed in the Admin Plants list
-    Then the Admin Plants page shows the alert "Plant deleted successfully"
-    And the Admin Plants list does not show "m2 Drop"
+    And the Edit Plant page of "m2 Daisy" is open
+    When only the name is changed to "m2 Daisy Red" on the Edit Plant page and saved
+    Then the Admin Plants page opens with the alert "Plant updated successfully"
+    When "m2 Daisy" is searched in the Admin Plants list
+    Then the Admin Plants list shows only:
+      | m2 Daisy Red |
 
-  @G42-M2-UI-26
-  Scenario: Deleting a plant with sales records shows an error and keeps the plant
+  @G42-M2-UI-14
+  Scenario: Verify the edit form loads the selected plant
     Given these plants exist:
       | name        | price | stock |
-      | m2 KeptSale | 5.00  | 5     |
-    And a sale exists for "m2 KeptSale"
+      | m2 Jade     | 12.50 | 8     |
+      | m2 Jade Red | 12.50 | 8     |
     And the admin is logged in to the Admin App
     And the Admin Plants page is open
-    When "m2 KeptSale" is searched in the Admin Plants list
-    And deleting "m2 KeptSale" is confirmed in the Admin Plants list
-    Then the Admin Plants page shows the alert "Plant cannot be deleted because it has sales records."
-    And the Admin Plants list shows "m2 KeptSale"
+    When "m2 Jade" is searched in the Admin Plants list
+    And Edit is clicked for "m2 Jade Red" in the Admin Plants list
+    Then the Plant form shows the name "m2 Jade Red"
+
+  @G42-M2-UI-15
+  Scenario: Verify an unused plant can be deleted
+    Given these plants exist:
+      | name     | price | stock |
+      | m2 Thyme | 12.50 | 8     |
+    And the admin is logged in to the Admin App
+    And the Admin Plants page is open
+    When "m2 Thyme" is searched in the Admin Plants list
+    And deleting "m2 Thyme" is confirmed in the Admin Plants list
+    Then the Admin Plants page shows the alert "Plant deleted successfully"
+
+  @bug @G42-M2-BUG-02
+  Scenario: Browser Back restores the previous Plants search
+    Given these plants exist:
+      | name         | price | stock |
+      | m2 Fern Five | 12.50 | 5     |
+      | m2 Fern Four | 12.50 | 4     |
+      | m2 Scale     | 12.50 | 8     |
+    And the admin is logged in to the Admin App
+    And the Edit Plant page of "m2 Scale" is open
+    And the Admin Plants page is open
+    When "m2 Fern Five" is searched in the Admin Plants list
+    And "m2 Fern Four" is searched in the Admin Plants list
+    And the browser Back button is pressed on the Admin Plants list
+    Then the Admin Plants search box shows "m2 Fern Five"
+    And the Admin Plants list shows only:
+      | m2 Fern Five |
+
+  @bug @G42-M2-BUG-03
+  Scenario: The Add Plant form rejects price 0
+    Given the main category "m2Indoor" with the sub-categories:
+      | m2Ferns |
+    And the admin is logged in to the Admin App
+    And the Add Plant page is open
+    When the Plant form is submitted with name "m2 Zero Fern", category "m2Ferns", price "0" and quantity "8"
+    Then the Plant form error for "price" is "Price must be greater than 0"

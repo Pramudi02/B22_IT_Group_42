@@ -28,6 +28,10 @@ public class AdminPlantsPage extends BasePage {
         byTestId("plant-search-button").click();
     }
 
+    public void goBack() {
+        page.goBack();
+    }
+
     public String searchInputValue() {
         return byTestId("plant-search").inputValue();
     }
