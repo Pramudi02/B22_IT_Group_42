@@ -11,6 +11,8 @@ Feature: Dashboard page
     Then the dashboard counts changed by:
       | Main categories | 1 |
       | Sub-categories  | 1 |
+    When the dashboard check opens the Categories list
+    Then the dashboard category counts match the Categories list
 
   @G42-M5-UI-13
   Scenario: Low stock counts plants with 0 to 4 in stock
@@ -25,6 +27,17 @@ Feature: Dashboard page
     Then the dashboard counts changed by:
       | Total plants | 3 |
       | Low stock    | 2 |
+
+  @G42-M5-UI-13 @bug @G42-M2-BUG-01
+  Scenario: Low stock equals the number of Low badges on the plants page
+    Given the admin is logged in to the Admin App
+    And these plants exist:
+      | name         | price | stock |
+      | m5 Four Fern | 5.00  | 4     |
+      | m5 Five Fern | 5.00  | 5     |
+    When the dashboard is opened again
+    And the dashboard check opens the Plants list
+    Then the dashboard low stock count matches the Low badges in the Plants list
 
   @G42-M5-UI-14
   Scenario: Sales total and revenue include Admin sales and Client purchases

@@ -7,6 +7,7 @@ import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
 import com.group42.m5users.api.M5Clients;
 import com.group42.m5users.api.SalesSetupApi;
+import com.group42.m5users.pages.AdminListsPage;
 import com.group42.m5users.pages.DashboardPage;
 import com.group42.m5users.pages.SalesListPage;
 import com.group42.m5users.pages.UsersPage;
@@ -15,6 +16,8 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 public class DashboardUiSteps {
@@ -25,6 +28,7 @@ public class DashboardUiSteps {
     private final DashboardPage dashboard;
     private final SalesListPage sales;
     private final UsersPage users;
+    private final AdminListsPage lists;
     private Map<String, Integer> countsBefore;
     private Map<String, Integer> countsNow;
     private BigDecimal revenueBefore;
@@ -37,6 +41,7 @@ public class DashboardUiSteps {
         this.dashboard = new DashboardPage(page);
         this.sales = new SalesListPage(page);
         this.users = new UsersPage(page);
+        this.lists = new AdminListsPage(page);
     }
 
     @Given("the dashboard is open")
@@ -74,6 +79,16 @@ public class DashboardUiSteps {
         sales.chooseCustomerType(customerType);
     }
 
+    @When("the dashboard check opens the Categories list")
+    public void openCategories() {
+        lists.openCategories();
+    }
+
+    @When("the dashboard check opens the Plants list")
+    public void openPlants() {
+        lists.openPlants();
+    }
+
     @When("the dashboard link View users is clicked")
     public void clickViewUsers() {
         dashboard.clickViewUsers();
@@ -99,6 +114,19 @@ public class DashboardUiSteps {
     @Then("the dashboard count {string} equals the total in the user list summary")
     public void equalsUserTotal(String name) {
         Check.eventually(page, countsNow.get(name), () -> totalIn(users.summary()));
+    }
+
+    @Then("the dashboard category counts match the Categories list")
+    public void matchCategoriesList() {
+        List<String> parents = lists.categoryParents();
+        int mainCategories = Collections.frequency(parents, "—");
+        assertEquals(mainCategories, countsNow.get("Main categories"), "Main categories");
+        assertEquals(parents.size() - mainCategories, countsNow.get("Sub-categories"), "Sub-categories");
+    }
+
+    @Then("the dashboard low stock count matches the Low badges in the Plants list")
+    public void matchLowBadges() {
+        assertEquals(countsNow.get("Low stock"), lists.lowBadges().size(), "Low badges");
     }
 
     /** "Showing 1–10 of 23 sales" gives 23, and an empty summary gives 0. */
