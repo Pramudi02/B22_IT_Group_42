@@ -1,4 +1,4 @@
-package com.group42.m6catalog.pages;
+package com.group42.catalog.pages;
 
 import com.group42.common.pages.BasePage;
 import com.microsoft.playwright.Page;

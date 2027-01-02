@@ -1,4 +1,4 @@
-package com.group42.m6catalog.steps;
+package com.group42.catalog.steps;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import com.group42.common.api.ApiResponse;
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
-import com.group42.m6catalog.api.CatalogApi;
+import com.group42.catalog.api.CatalogApi;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
