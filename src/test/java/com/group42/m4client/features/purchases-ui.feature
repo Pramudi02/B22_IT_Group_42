@@ -14,7 +14,7 @@ Feature: My Purchases page and header
     Then purchase row 1 shows "m4 Cactus Pot" with quantity "1", unit price "8.00" and total "8.00"
     And purchase row 2 shows "m4 Fern Plant" with quantity "2", unit price "12.50" and total "25.00"
 
-  @bug @G42-M4-UI-13 @G42-M4-BUG-04
+  @bug @G42-M4-UI-13 @G42-M4-BUG-05
   Scenario: A client without purchases sees a message
     Given these plants exist:
       | name          | price | stock |
@@ -35,7 +35,7 @@ Feature: My Purchases page and header
     Then the header shows the user "m4_buyer01" with My Purchases and Logout
     And the header has no Login or Register link
 
-  @bug @G42-M4-BUG-03
+  @bug @G42-M4-BUG-01
   Scenario: The purchase date is shown in Sri Lanka time
     Given these plants exist:
       | name          | price | stock |
