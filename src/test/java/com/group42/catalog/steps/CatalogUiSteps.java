@@ -1,9 +1,9 @@
-package com.group42.m6catalog.steps;
+package com.group42.catalog.steps;
 
 import com.group42.common.support.Check;
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
-import com.group42.m6catalog.pages.CatalogPage;
+import com.group42.catalog.pages.CatalogPage;
 import com.microsoft.playwright.Page;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;

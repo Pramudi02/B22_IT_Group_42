@@ -1,8 +1,8 @@
-package com.group42.m6catalog.steps;
+package com.group42.catalog.steps;
 
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
-import com.group42.m6catalog.api.PurchaseApi;
+import com.group42.catalog.api.PurchaseApi;
 import io.cucumber.java.en.When;
 import java.math.BigDecimal;
 

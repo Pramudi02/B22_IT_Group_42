@@ -117,7 +117,8 @@ jenkins/                  Jenkins settings and start script
 src/test/resources/       settings
 src/test/java/com/group42/
   common/                 shared code
-  m1category/ ... m6catalog/   one folder per member
+  category/  plant/  sales/  client/  users/  catalog/
+                          one folder per module, each with:
     features/             scenarios
     steps/                step definitions and assertions
     pages/                page objects
@@ -128,11 +129,11 @@ Adding tests: see [docs/GUIDE.md](docs/GUIDE.md).
 
 ## Members
 
-| Member | Index | Area | Folder |
-|---|---|---|---|
-| M1 | 224169D | Category Management | `m1category` |
-| M2 | 224073D | Plant Management | `m2plant` |
-| M3 | 225090J | Sales Management | `m3sales` |
-| M4 | 224187F | Registration, Plant Details, My Purchases | `m4client` |
-| M5 | 224176V | User Management, Dashboard | `m5users` |
-| M6 | 224220D | Plant Catalog, Buy Plant | `m6catalog` |
+| Member | Name | Index | Area | Folder |
+|---|---|---|---|---|
+| M1 | Samarawickrama P.P.N. | 224169D | Category Management | `category` |
+| M2 | Hettiarachchi H.A.S.S. | 224073D | Plant Management | `plant` |
+| M3 | Randula J.W.M.J. | 225090J | Sales Management | `sales` |
+| M4 | Siththara M.S.S. | 224187F | Registration, Plant Details, My Purchases | `client` |
+| M5 | Senanayaka S.M.C.S. | 224176V | User Management, Dashboard | `users` |
+| M6 | Wimalasuriya A.G.A.B. | 224220D | Plant Catalog, Buy Plant | `catalog` |

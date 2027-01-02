@@ -1,4 +1,4 @@
-package com.group42.m6catalog.api;
+package com.group42.catalog.api;
 
 import com.group42.common.api.ApiClient;
 import com.group42.common.api.ApiResponse;
