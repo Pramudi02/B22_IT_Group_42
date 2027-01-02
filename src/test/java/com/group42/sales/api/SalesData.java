@@ -1,4 +1,4 @@
-package com.group42.m3sales.api;
+package com.group42.sales.api;
 
 import com.group42.common.api.ApiClient;
 import com.group42.common.api.ApiResponse;

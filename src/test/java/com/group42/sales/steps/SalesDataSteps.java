@@ -1,6 +1,6 @@
-package com.group42.m3sales.steps;
+package com.group42.sales.steps;
 
-import com.group42.m3sales.api.SalesData;
+import com.group42.sales.api.SalesData;
 import io.cucumber.java.en.Given;
 
 /** Preconditions used by the API and the UI scenarios. */

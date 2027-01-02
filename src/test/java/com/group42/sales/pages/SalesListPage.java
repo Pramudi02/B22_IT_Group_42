@@ -1,4 +1,4 @@
-package com.group42.m3sales.pages;
+package com.group42.sales.pages;
 
 import com.group42.common.pages.BasePage;
 import com.microsoft.playwright.Locator;

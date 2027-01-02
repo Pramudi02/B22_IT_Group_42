@@ -1,11 +1,11 @@
-package com.group42.m3sales.steps;
+package com.group42.sales.steps;
 
 import com.group42.common.support.Check;
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
-import com.group42.m3sales.api.SalesData;
-import com.group42.m3sales.pages.AdminPlantsPage;
-import com.group42.m3sales.pages.SalesListPage;
+import com.group42.sales.api.SalesData;
+import com.group42.sales.pages.AdminPlantsPage;
+import com.group42.sales.pages.SalesListPage;
 import com.microsoft.playwright.Page;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
