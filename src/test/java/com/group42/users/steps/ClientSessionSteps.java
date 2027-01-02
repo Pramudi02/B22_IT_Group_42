@@ -1,11 +1,11 @@
-package com.group42.m5users.steps;
+package com.group42.users.steps;
 
 import com.group42.common.pages.LoginPage;
 import com.group42.common.support.Check;
 import com.group42.common.support.Config;
 import com.group42.common.support.TestContext;
-import com.group42.m5users.api.M5Clients;
-import com.group42.m5users.pages.ClientPurchasesPage;
+import com.group42.users.api.M5Clients;
+import com.group42.users.pages.ClientPurchasesPage;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;

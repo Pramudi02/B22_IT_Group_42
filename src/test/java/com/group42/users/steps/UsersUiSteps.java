@@ -1,12 +1,12 @@
-package com.group42.m5users.steps;
+package com.group42.users.steps;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.group42.common.support.Check;
 import com.group42.common.support.TestContext;
-import com.group42.m5users.api.M5Clients;
-import com.group42.m5users.pages.UsersPage;
+import com.group42.users.api.M5Clients;
+import com.group42.users.pages.UsersPage;
 import com.microsoft.playwright.Page;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;

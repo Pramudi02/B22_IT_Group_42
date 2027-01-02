@@ -1,4 +1,4 @@
-package com.group42.m5users.pages;
+package com.group42.users.pages;
 
 import com.group42.common.pages.BasePage;
 import com.microsoft.playwright.Locator;

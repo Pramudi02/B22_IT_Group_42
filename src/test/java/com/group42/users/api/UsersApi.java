@@ -1,4 +1,4 @@
-package com.group42.m5users.api;
+package com.group42.users.api;
 
 import com.group42.common.api.ApiClient;
 import com.group42.common.api.ApiResponse;

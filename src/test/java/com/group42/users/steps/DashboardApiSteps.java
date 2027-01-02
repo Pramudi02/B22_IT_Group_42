@@ -1,11 +1,11 @@
-package com.group42.m5users.steps;
+package com.group42.users.steps;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.group42.common.api.ApiResponse;
 import com.group42.common.support.TestContext;
-import com.group42.m5users.api.DashboardApi;
-import com.group42.m5users.api.UsersApi;
+import com.group42.users.api.DashboardApi;
+import com.group42.users.api.UsersApi;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.util.Map;

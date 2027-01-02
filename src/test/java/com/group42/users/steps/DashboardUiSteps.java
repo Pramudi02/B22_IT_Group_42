@@ -1,16 +1,16 @@
-package com.group42.m5users.steps;
+package com.group42.users.steps;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.group42.common.support.Check;
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
-import com.group42.m5users.api.M5Clients;
-import com.group42.m5users.api.SalesSetupApi;
-import com.group42.m5users.pages.AdminListsPage;
-import com.group42.m5users.pages.DashboardPage;
-import com.group42.m5users.pages.SalesListPage;
-import com.group42.m5users.pages.UsersPage;
+import com.group42.users.api.M5Clients;
+import com.group42.users.api.SalesSetupApi;
+import com.group42.users.pages.AdminListsPage;
+import com.group42.users.pages.DashboardPage;
+import com.group42.users.pages.SalesListPage;
+import com.group42.users.pages.UsersPage;
 import com.microsoft.playwright.Page;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
