@@ -26,7 +26,7 @@ git checkout -b 224169D-m1-category
 Work only in your own folder. `common`, `jenkins`, `pom.xml` and the README are shared, so tell the group before changing them.
 
 ```
-m1category/
+category/
   features/   category-api.feature, category-ui.feature
   steps/      CategoryApiSteps.java, CategoryUiSteps.java
   pages/      one class per page
@@ -83,7 +83,7 @@ Users cannot be deleted, so a test that registers a new user needs a new usernam
 Commit each small part when it works, with a short message:
 
 ```
-git add src/test/java/com/group42/m1category
+git add src/test/java/com/group42/category
 git commit -m "add category page"
 git push -u origin 224169D-m1-category
 ```
