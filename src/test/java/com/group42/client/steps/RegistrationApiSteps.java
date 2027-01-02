@@ -1,9 +1,10 @@
-package com.group42.m4client.steps;
+package com.group42.client.steps;
 
+import com.group42.client.api.RegistrationApi;
 import com.group42.common.api.AuthApi;
 import com.group42.common.support.Config;
 import com.group42.common.support.TestContext;
-import com.group42.m4client.api.RegistrationApi;
+
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import java.util.HashMap;
