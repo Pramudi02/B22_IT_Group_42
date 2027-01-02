@@ -1,4 +1,4 @@
-package com.group42.m3sales.steps;
+package com.group42.sales.steps;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.group42.common.support.Check;
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
-import com.group42.m3sales.api.SalesData;
-import com.group42.m3sales.pages.SellPlantPage;
+import com.group42.sales.api.SalesData;
+import com.group42.sales.pages.SellPlantPage;
 import com.microsoft.playwright.Page;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
