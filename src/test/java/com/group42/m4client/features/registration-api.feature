@@ -74,7 +74,7 @@ Feature: Registration API
     Then the status code is 400
     And the response field "errors.email" is "Email must not exceed 100 characters"
 
-  @bug @G42-M4-BUG-01
+  @bug @G42-M4-BUG-03
   Scenario: An email of 100 characters is accepted
     When registration is sent for username "m4_mail" with an email of 100 characters at "t6.com"
     Then the status code is 201
