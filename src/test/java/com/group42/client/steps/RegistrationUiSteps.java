@@ -1,10 +1,10 @@
-package com.group42.m4client.steps;
+package com.group42.client.steps;
 
+import com.group42.client.pages.RegisterPage;
 import com.group42.common.support.Check;
 import com.group42.common.support.Config;
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
-import com.group42.m4client.pages.RegisterPage;
 import com.microsoft.playwright.Page;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;

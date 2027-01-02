@@ -1,4 +1,4 @@
-package com.group42.m4client.api;
+package com.group42.client.api;
 
 import com.group42.common.api.ApiClient;
 import com.group42.common.api.ApiResponse;

@@ -1,4 +1,4 @@
-package com.group42.m4client.pages;
+package com.group42.client.pages;
 
 import com.group42.common.pages.BasePage;
 import com.microsoft.playwright.Locator;

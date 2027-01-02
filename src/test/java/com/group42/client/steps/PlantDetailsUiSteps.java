@@ -1,9 +1,9 @@
-package com.group42.m4client.steps;
+package com.group42.client.steps;
 
+import com.group42.client.pages.PlantDetailsPage;
 import com.group42.common.support.Check;
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
-import com.group42.m4client.pages.PlantDetailsPage;
 import com.microsoft.playwright.Page;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;

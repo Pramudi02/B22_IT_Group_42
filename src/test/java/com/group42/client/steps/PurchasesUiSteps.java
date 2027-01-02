@@ -1,16 +1,16 @@
-package com.group42.m4client.steps;
+package com.group42.client.steps;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
+import com.group42.client.api.ClientApi;
+import com.group42.client.pages.HeaderBar;
+import com.group42.client.pages.PurchasesPage;
 import com.group42.common.support.Check;
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
-import com.group42.m4client.api.ClientApi;
-import com.group42.m4client.pages.HeaderBar;
-import com.group42.m4client.pages.PurchasesPage;
 import com.microsoft.playwright.Page;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;

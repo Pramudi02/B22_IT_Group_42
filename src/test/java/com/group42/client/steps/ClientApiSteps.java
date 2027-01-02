@@ -1,13 +1,14 @@
-package com.group42.m4client.steps;
+package com.group42.client.steps;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.group42.client.api.ClientApi;
 import com.group42.common.api.ApiResponse;
 import com.group42.common.api.AuthApi;
 import com.group42.common.support.Config;
 import com.group42.common.support.TestContext;
 import com.group42.common.support.TestData;
-import com.group42.m4client.api.ClientApi;
+
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
